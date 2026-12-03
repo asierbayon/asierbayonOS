@@ -6996,7 +6996,7 @@ export default function Home() {
       }}
     >
       <h1 className="sr-only">
-        Asier — Independent Product and Brand Designer
+        Asier Bayon — interactive desktop portfolio
       </h1>
 
       <div className="menu-bar desktop-only">

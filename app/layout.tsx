@@ -8,7 +8,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const title = "Asier Bayon";
-const description = "The interactive desktop portfolio of independent product and brand designer Asier.";
+const description = "The interactive desktop portfolio of Asier Bayon.";
 
 const ogImage = {
   url: "/og.png",
