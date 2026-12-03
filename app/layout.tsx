@@ -8,7 +8,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const title = "Asier Bayon";
-const description = "Asier Bayon is Chief Product Officer at CitizenX. Explore his interactive desktop portfolio and projects.";
+const description = "agent babysitter @ citizenx";
 
 const ogImage = {
   url: "/og.png",
