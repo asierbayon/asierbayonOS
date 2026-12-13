@@ -100,6 +100,24 @@ export const playlist: readonly NowPlayingTrack[] = [
     artist: "The Cure",
     cover: appleCover("Music/y2004/m11/d24/h19/s06.lkkhqoax.jpg"),
   },
+  {
+    videoId: "XHpXR7AnQeo",
+    title: "Matchbox",
+    artist: "The Kooks",
+    cover: youtubeThumbnail("XHpXR7AnQeo"),
+  },
+  {
+    videoId: "9vvYJgRJiZc",
+    title: "Slide Away",
+    artist: "Oasis",
+    cover: youtubeThumbnail("9vvYJgRJiZc"),
+  },
+  {
+    videoId: "5TDj_xZps1o",
+    title: "See The Sun",
+    artist: "The Kooks",
+    cover: youtubeThumbnail("5TDj_xZps1o"),
+  },
 ];
 
 const channelAvatar = (path: string) =>
