@@ -249,22 +249,11 @@
   color: #800000;
 }
 .about-display {
-  width: 122px;
-  height: 81px;
+  width: 108px;
+  aspect-ratio: 1;
   margin: 0 auto 22px;
-  background: url("/asier/wallpaper.jpg") center / cover;
-  border: 4px solid #111;
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px #aaa;
-  position: relative;
-}
-.about-display::after {
-  content: "";
-  position: absolute;
-  inset: auto -14px -8px;
-  height: 6px;
-  border-radius: 1px 1px 8px 8px;
-  background: linear-gradient(#ddd, #999);
+  background: url("/asier/pingu.jpg") center / cover no-repeat;
+  border-radius: 50%;
 }
 .desktop-about h2 {
   font-size: 23px;
