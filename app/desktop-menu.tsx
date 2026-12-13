@@ -253,27 +253,55 @@ function CommandPanel({
   );
 }
 
-function ScreenSaver({ onClose }: { onClose: () => void }) {
+function SystemDialog({
+  saver,
+  wallpaper,
+  onClose,
+}: {
+  saver: boolean;
+  wallpaper: string;
+  onClose: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const element = dialog.current!;
     element.showModal();
     return () => element.close();
   }, []);
-
   return (
     <dialog
       ref={dialog}
-      aria-label="Screen saver"
-      className="desktop-saver"
-      onClick={onClose}
+      aria-label={saver ? "Screen saver" : "About This Mac"}
+      className={saver ? "desktop-saver" : "desktop-about"}
       onCancel={onClose}
-      onKeyDown={(event) => {
+      onKeyDown={saver ? (event) => {
         event.preventDefault();
         onClose();
+      } : undefined}
+      onClick={(event) => {
+        if (saver || event.target === event.currentTarget) onClose();
       }}
     >
-      <WordClock />
+      {saver ? (
+        <WordClock />
+      ) : (
+        <div>
+          <button aria-label="Close" onClick={onClose}>
+            ×
+          </button>
+          <div className="about-display" style={{ backgroundImage: `url("${wallpaper}")` }} />
+          <h2>AsierOS</h2>
+          <p>Alpine Edition</p>
+          <dl>
+            <dt>Processor</dt>
+            <dd>1 overclocked brain cell</dd>
+            <dt>Memory</dt>
+            <dd>Powder days only</dd>
+            <dt>Storage</dt>
+            <dd>2 TB of the same mountain</dd>
+          </dl>
+        </div>
+      )}
     </dialog>
   );
 }
@@ -304,7 +332,7 @@ export default function DesktopMenuBar({
   onToggleIcons: () => void;
 }) {
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [saver, setSaver] = useState(false);
+  const [dialog, setDialog] = useState<"about" | "saver" | null>(null);
   const [wallpaper, setWallpaper] = useState(wallpapers[0]);
   const [snow, setSnow] = useState(false);
   const [notice, setNotice] = useState("");
@@ -316,7 +344,7 @@ export default function DesktopMenuBar({
     const mobile = window.matchMedia("(max-width: 700px)");
     const dismiss = () => {
       setPanel(null);
-      setSaver(false);
+      setDialog(null);
     };
     mobile.addEventListener("change", dismiss);
     return () => mobile.removeEventListener("change", dismiss);
@@ -339,8 +367,9 @@ export default function DesktopMenuBar({
 
   const commands: Record<MenuName, Command[]> = {
     Apple: [
-      { label: "Control Center…", run: () => setPanel("controlCenter") },
-      { label: "Start Screen Saver", run: () => setSaver(true), divider: true },
+      { label: "About This Mac", run: () => setDialog("about") },
+      { label: "Control Center…", run: () => setPanel("controlCenter"), divider: true },
+      { label: "Start Screen Saver", run: () => setDialog("saver"), divider: true },
     ],
     Asier: profile,
     File: files,
@@ -477,7 +506,13 @@ export default function DesktopMenuBar({
         <Fragment key={item.id}>{item.panel(panel === item.id, close)}</Fragment>
       ))}
       {panel === "Calendar" && <Calendar onClose={close} />}
-      {saver && <ScreenSaver onClose={() => setSaver(false)} />}
+      {dialog && (
+        <SystemDialog
+          saver={dialog === "saver"}
+          wallpaper={wallpaper.url}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {notice && (
         <div role="status" className="desktop-only menu-notice">
           {notice}
