@@ -84,6 +84,56 @@ body {
   pointer-events: none;
   background: linear-gradient(to bottom, transparent 55%, rgba(0, 0, 0, 0.18));
 }
+.snowfall {
+  z-index: 999;
+  clip-path: inset(28px 0 0);
+}
+.snow-control {
+  position: absolute;
+  z-index: 999;
+  top: 0;
+  left: max(50%, 405px);
+  transform: translateX(-50%);
+}
+.snow-control button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 23px;
+  margin: 2px 0;
+  padding: 0 9px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 16%);
+  color: white;
+  font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.snow-control button:hover,
+.snow-control button:focus-visible {
+  background: rgb(255 255 255 / 28%);
+}
+.snow-control i {
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background: #ffab3d;
+  transition: transform 90ms ease-out;
+}
+.snow-control [role="status"] {
+  width: min(300px, 90vw);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall,
+  .snow-control,
+  .dock-snow {
+    display: none;
+  }
+}
 .menu-bar {
   height: 28px;
   position: absolute;
@@ -296,6 +346,13 @@ body {
     0 2px 6px rgba(0, 0, 0, 0.16);
   -webkit-backdrop-filter: saturate(145%) contrast(108%) brightness(108%);
   backdrop-filter: saturate(145%) contrast(108%) brightness(108%);
+}
+.desktop-dock {
+  max-width: calc(100vw - 24px);
+}
+.desktop-dock .dock-slot,
+.dock-item {
+  min-width: 0;
 }
 .dock-liquid-surface {
   position: absolute;
@@ -3630,6 +3687,33 @@ body {
   .desktop-only {
     display: none !important;
   }
+  .snowfall {
+    z-index: 4;
+    clip-path: none;
+  }
+  .desktop:has(> .window-shell:not(.window-minimized)) :is(.snowfall, .snow-control),
+  .desktop:has(.cc-mobile-overlay) .snow-control {
+    display: none;
+  }
+  .snow-control {
+    left: 50%;
+    top: 7px;
+  }
+  .snow-control[data-state="off"] button {
+    display: none;
+  }
+  .snow-control button {
+    height: 30px;
+    margin: 0;
+    background: rgb(0 35 70 / 45%);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+  }
+  .snow-control button::after {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+  }
   .mobile-status-bar {
     position: absolute;
     z-index: 40;
@@ -4384,13 +4468,27 @@ body {
     outline-offset: -4px;
   }
   .cc-mobile-grid {
-    --cc-cell: calc((min(100vw - 48px, 360px) - 42px) / 4);
+    --cc-cell: min((100vw - 90px) / 4, 79.5px, max(56px, (100dvh - 180px) / 6));
     display: grid;
     grid-template-columns: repeat(4, var(--cc-cell));
     grid-auto-rows: var(--cc-cell);
     gap: 14px;
     transform-origin: top center;
     --cc-progress: 0;
+  }
+  /* Keep the snow tile above the home indicator on short screens. */
+  @media (min-width: 440px) and (max-height: 530px) {
+    .cc-mobile-grid {
+      --cc-cell: min((100vw - 88px) / 6, 79.5px, max(54px, (100dvh - 134px) / 4));
+      grid-template-columns: repeat(6, var(--cc-cell));
+      gap: 8px;
+    }
+  }
+  @media (min-width: 550px) and (max-height: 390px) {
+    .cc-mobile-grid {
+      --cc-cell: min((100vw - 104px) / 8, (100dvh - 126px) / 3);
+      grid-template-columns: repeat(8, var(--cc-cell));
+    }
   }
   /* Tiles cascade in reading order, so a slow pull fills the grid row by row. */
   .cc-mobile-grid > * {
@@ -4659,18 +4757,54 @@ body {
     color: #1c1c1e;
     border-radius: inherit;
   }
-  .cc-focus-tile {
+  .cc-wide-tile {
     grid-column: span 2;
-    gap: 16px;
-    padding: 0 16px;
+    gap: clamp(6px, var(--cc-cell) - 54px, 16px);
+    padding: 0 clamp(8px, var(--cc-cell) - 50px, 16px);
   }
-  .cc-focus-tile .cc-toggle-icon {
+  .cc-wide-tile .cc-toggle-icon {
     width: 36px;
     height: 36px;
     padding: 8px;
   }
-  .cc-focus-tile .cc-text b {
+  .cc-wide-tile .cc-text b {
     font-size: 15px;
+  }
+  .cc-wide-tile[data-control="snow"] {
+    --cc-order: 5;
+    gap: clamp(4px, var(--cc-cell) - 60px, 12px);
+    padding: 0 clamp(5px, var(--cc-cell) - 58px, 14px);
+  }
+  .cc-wide-tile[data-control="snow"] .cc-toggle-icon {
+    width: clamp(28px, var(--cc-cell) * 0.5, 36px);
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0;
+  }
+  .cc-wide-tile[data-control="snow"] .cc-text b {
+    font-size: clamp(13px, var(--cc-cell) * 0.21, 15px);
+  }
+  .cc-wide-tile[data-control="snow"][aria-pressed="true"] .cc-toggle-icon {
+    background: white;
+    color: var(--cc-on);
+  }
+  @media (max-height: 610px), (max-width: 370px) {
+    .cc-mobile-grid .cc-block {
+      padding: 8px 12px;
+      gap: 0;
+    }
+    .cc-block img,
+    .cc-block .cc-art-placeholder {
+      width: clamp(26px, var(--cc-cell) - 29px, 40px);
+      height: auto;
+      aspect-ratio: 1;
+    }
+    .cc-block .cc-text {
+      line-height: 1.25;
+    }
+    .cc-block .cc-music-controls {
+      transform: none;
+    }
   }
 }
 

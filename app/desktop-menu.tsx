@@ -348,6 +348,8 @@ export default function DesktopMenuBar({
   status,
   iconsHidden,
   onToggleIcons,
+  snowEnabled,
+  onToggleSnow,
 }: {
   clock: ReactNode;
   email: string;
@@ -360,11 +362,12 @@ export default function DesktopMenuBar({
   status: StatusItem[];
   iconsHidden: boolean;
   onToggleIcons: () => void;
+  snowEnabled: boolean;
+  onToggleSnow: () => void;
 }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const [dialog, setDialog] = useState<"about" | "saver" | null>(null);
   const [wallpaper, setWallpaper] = useState(wallpapers[0]);
-  const [snow, setSnow] = useState(false);
   const [notice, setNotice] = useState("");
   const close = useCallback(() => setPanel(null), []);
   // A click that follows a hover switch should leave the new menu open.
@@ -416,7 +419,7 @@ export default function DesktopMenuBar({
       },
     ],
     View: [
-      { label: "Let It Snow", checked: snow, run: () => setSnow(!snow) },
+      { label: "Let It Snow", checked: snowEnabled, run: onToggleSnow },
       { label: iconsHidden ? "Show Desktop Icons" : "Hide Desktop Icons", run: onToggleIcons },
     ],
     Window: windows,
@@ -467,23 +470,6 @@ export default function DesktopMenuBar({
           className="desktop-only desktop-wallpaper"
           style={{ backgroundImage: `url("${wallpaper.url}")` }}
         />
-      )}
-      {snow && (
-        <div className="desktop-only desktop-snow" aria-hidden="true">
-          {Array.from({ length: 90 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                left: `${(i * 47.3) % 100}%`,
-                top: `${(i * 61.8) % 100}%`,
-                width: 2 + (i % 4),
-                opacity: 0.4 + (i % 7) / 12,
-                animationDuration: `${7 + ((i * 13) % 11)}s`,
-                animationDelay: `-${(i * 3.7) % 17}s`,
-              }}
-            />
-          ))}
-        </div>
       )}
       <div className="menu-bar desktop-only" role="group" aria-label="Desktop menu bar">
         <div>

@@ -245,33 +245,12 @@
   font-size: 22px;
   font-weight: 300;
 }
-.desktop-wallpaper,
-.desktop-snow {
+.desktop-wallpaper {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: -1;
   background: center / cover no-repeat;
-}
-.desktop-snow i {
-  position: absolute;
-  background: white;
-  border-radius: 50%;
-  aspect-ratio: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .desktop-snow i {
-    top: -8px !important;
-    animation: flurry linear infinite;
-  }
-  @keyframes flurry {
-    50% {
-      transform: translate(3vw, 52vh);
-    }
-    100% {
-      transform: translate(-2vw, 104vh);
-    }
-  }
 }
 .desktop-about,
 .desktop-saver {

@@ -168,3 +168,44 @@ test("referenced image files exist and hard-coded ratios match", () => {
   });
   assert.match(og, /1200 x 630/);
 });
+
+test("snow responds to sustained air turbulence and scales with its volume", () => {
+  const { createBlowDetector } = compile("blow-detector");
+  const rate = 48000;
+  const detect = createBlowDetector(rate, 2048);
+  let time = 0;
+  const feed = (signal, frames) => {
+    let peak = 0;
+    for (let i = 0; i < frames; i++) {
+      const samples = Float32Array.from({ length: 2048 }, (_, j) => signal(j));
+      peak = Math.max(peak, detect(samples, time));
+      time += 1 / 30;
+    }
+    return peak;
+  };
+
+  // Repeatable noise with a low-pass component to simulate air at the mic.
+  let seed = 42;
+  let low = 0;
+  const noise = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed / 2147483647) * 2 - 1;
+  };
+  const puff = () => (low += 0.02 * (noise() - low));
+
+  assert.equal(feed(() => 0, 10), 0);
+  assert.equal(feed((j) => Math.sin(2 * Math.PI * 120 * j / rate), 20), 0);
+  assert.equal(feed(noise, 20), 0);
+  assert.equal(feed(() => 0, 30), 0);
+  assert.equal(feed(() => 3 * puff(), 2), 0);
+  assert.equal(feed(() => 0, 5), 0);
+  // This quiet puff stays below the former minimum input level.
+  const soft = feed(() => 0.08 * puff(), 15);
+  assert.ok(soft > 0.15);
+  assert.equal(feed(() => 0, 1), 0);
+  assert.ok(feed(() => 0.08 * puff(), 2) > 0);
+  const medium = feed(() => 0.6 * puff(), 20);
+  const strong = feed(() => 3 * puff(), 20);
+  assert.ok(soft < medium && medium < strong && strong <= 1);
+  assert.equal(feed(() => 0, 1), 0);
+});

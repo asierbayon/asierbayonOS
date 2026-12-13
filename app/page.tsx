@@ -38,6 +38,8 @@ import { useYouTubeConnection, YouTubeStartupError } from "./use-youtube-connect
 import ChatGPTApp from "./chatgpt";
 import StartupScreen from "./startup-screen";
 import DesktopMenuBar, { menuBarPanelMotion, useMenuBarPanel } from "./desktop-menu";
+import Snowfall from "./snowfall";
+import { useSnowMicrophone, WindIcon, type SnowMicrophone } from "./snow-microphone";
 import {
   useOfflinePlayback,
   useYouTubeOfflinePlayback,
@@ -1543,10 +1545,7 @@ function DockSlot({ label, pointerX, className, children }: {
       <motion.div
         ref={ref}
         className="dock-item"
-        style={{
-          width: reduceMotion ? DOCK_BASE_SIZE : size,
-          height: reduceMotion ? DOCK_BASE_SIZE : size,
-        }}
+        style={{ width: reduceMotion ? DOCK_BASE_SIZE : size, aspectRatio: 1 }}
       >
         {children}
       </motion.div>
@@ -1647,6 +1646,21 @@ function DesktopDock({
       onPointerCancel={() => pointerX.set(Infinity)}
     >
       <span className="dock-liquid-surface" aria-hidden="true" />
+      {/* Keep the large backing canvas out of the dock's flex layout even during a CSS reload. */}
+      <canvas
+        className="dock-snow"
+        aria-hidden="true"
+        width={2048}
+        height={64}
+        style={{
+          position: "absolute",
+          pointerEvents: "none",
+          top: -16,
+          left: 0,
+          width: "100%",
+          height: 32,
+        }}
+      />
       {apps
         .filter((app) => app.id !== "trash" && app.id !== "weather")
         .map(renderApp)}
@@ -3814,7 +3828,15 @@ const readTouchPoint = (touch: Touch, time: number): PullPoint => ({
 const findTouch = (touches: TouchList, id: number) =>
   Array.from(touches).find((touch) => touch.identifier === id);
 
-const MobileControlCenter = ({ controls }: { controls: ControlCenterState }) => {
+const MobileControlCenter = ({
+  controls,
+  snowMic,
+  onGoHome,
+}: {
+  controls: ControlCenterState;
+  snowMic: SnowMicrophone | null;
+  onGoHome?: () => void;
+}) => {
   const progress = useMotionValue(0);
   const panelY = useTransform(
     progress,
@@ -4241,7 +4263,7 @@ const MobileControlCenter = ({ controls }: { controls: ControlCenterState }) => 
               label="Focus"
               icon="moon"
               controls={controls}
-              className="cc-tile cc-row cc-focus-tile"
+              className="cc-tile cc-row cc-wide-tile"
               filled
             >
               <ToggleText
@@ -4269,6 +4291,28 @@ const MobileControlCenter = ({ controls }: { controls: ControlCenterState }) => 
                 </span>
               </span>
             ))}
+            {snowMic && !reduceMotion && (
+              <button
+                type="button"
+                className="cc-toggle cc-tile cc-row cc-wide-tile"
+                data-control="snow"
+                aria-label="Blow snow"
+                aria-pressed={snowMic.state === "on"}
+                onClick={() => {
+                  if (snowMic.state === "off") onGoHome?.();
+                  snowMic.toggle();
+                  settle(false);
+                }}
+              >
+                <span className="cc-toggle-icon">
+                  <WindIcon size={21} />
+                </span>
+                <ToggleText
+                  title="Blow snow"
+                  status={snowMic.state === "on" ? "Stop mic" : snowMic.state === "pending" ? "Cancel" : "Microphone"}
+                />
+              </button>
+            )}
           </motion.div>
           <button
             type="button"
@@ -6633,6 +6677,8 @@ export default function Home() {
   const iconPositions = savedIconPositions ?? layoutIconPositions;
   const isDesktopLayoutReady = iconPositionsReady && desktopSize !== null;
   const [iconsHidden, setIconsHidden] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState(true);
+  const snowMic = useSnowMicrophone();
   const [previousLayout, setPreviousLayout] = useState<Record<string, IconPosition> | null>(null);
   const [isLowPowerMode, setIsLowPowerMode] = useState(false);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
@@ -6985,6 +7031,8 @@ export default function Home() {
         email={CONTACT_EMAIL}
         iconsHidden={iconsHidden}
         onToggleIcons={() => setIconsHidden(!iconsHidden)}
+        snowEnabled={snowEnabled}
+        onToggleSnow={() => setSnowEnabled((enabled) => !enabled)}
         profile={[
           { label: "About Asier", run: () => openNotes({ noteId: "about" }) },
           { label: "Read My Essay", run: () => openNotes({ noteId: "crypto-journey" }) },
@@ -7112,7 +7160,11 @@ export default function Home() {
           },
         ]}
       />
-      <MobileControlCenter controls={controls} />
+      <MobileControlCenter
+        controls={controls}
+        snowMic={isLowPowerMode ? null : snowMic}
+        onGoHome={foregroundWindow || isSwitcherOpen ? handleSwitcherDismiss : undefined}
+      />
       <div
         className="mobile-status-bar"
         data-tone={statusTone}
@@ -7372,6 +7424,7 @@ export default function Home() {
           onOpenSwitcher={handleOpenSwitcher}
         />
       )}
+      {!isLowPowerMode && <Snowfall falling={snowEnabled} mic={snowMic} />}
       {spotify.audioFrame}
       <div
         className="brightness-overlay"
