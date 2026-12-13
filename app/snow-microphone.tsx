@@ -8,6 +8,7 @@ export type SnowMicrophone = ReturnType<typeof useSnowMicrophone>;
 type Session = {
   context: AudioContext;
   stream?: MediaStream;
+  startupTimer?: number;
   readBlow?: () => number;
 };
 
@@ -21,6 +22,7 @@ export function useSnowMicrophone() {
     const current = session.current;
     if (!current) return;
     session.current = null;
+    window.clearTimeout(current.startupTimer);
     current.stream?.getTracks().forEach((track) => track.stop());
     void current.context.close();
     setState("off");
@@ -49,10 +51,30 @@ export function useSnowMicrophone() {
     return level;
   }, []);
 
+  async function requestMicrophone(current: Session) {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { noiseSuppression: false, autoGainControl: false, echoCancellation: false },
+    });
+    // Permission can arrive after cancellation or a failed audio startup.
+    if (session.current !== current) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    current.stream = stream;
+    stream.getAudioTracks()[0].addEventListener("ended", stop, { once: true });
+    // Don't hold an open mic indefinitely if Web Audio stays suspended.
+    current.startupTimer = window.setTimeout(() => {
+      stop();
+      setError("Audio didn’t start. Tap Blow snow to try again.");
+    }, 5000);
+  }
+
   async function start() {
     setError("");
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
-      setError("Microphone unavailable. Try a browser with microphone access over HTTPS.");
+      setError(window.isSecureContext
+        ? "Microphone unavailable here. Open this page directly in your browser and try again."
+        : "Open this page over HTTPS to use the microphone.");
       return;
     }
     let current: Session | null = null;
@@ -61,23 +83,15 @@ export function useSnowMicrophone() {
       current = { context };
       session.current = current;
       setState("pending");
-      await context.resume();
-      if (session.current !== current) return;
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { noiseSuppression: false, autoGainControl: false, echoCancellation: false },
-      });
-      // Permission may arrive after cancellation, navigation or a new request.
-      if (session.current !== current) {
-        stream.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      current.stream = stream;
-      stream.getAudioTracks()[0].addEventListener("ended", stop, { once: true });
+      // Request permission during the tap, even if Web Audio is slow to resume.
+      await Promise.all([requestMicrophone(current), context.resume()]);
+      if (session.current !== current || !current.stream) return;
+      window.clearTimeout(current.startupTimer);
       const analyser = context.createAnalyser();
       analyser.fftSize = context.sampleRate > 64000 ? 4096 : 2048;
       const samples = new Float32Array(analyser.fftSize);
       const detect = createBlowDetector(context.sampleRate, samples.length);
-      context.createMediaStreamSource(stream).connect(analyser);
+      context.createMediaStreamSource(current.stream).connect(analyser);
       current.readBlow = () => {
         analyser.getFloatTimeDomainData(samples);
         return detect(samples, context.currentTime);
@@ -87,7 +101,7 @@ export function useSnowMicrophone() {
       if (session.current !== current) return;
       stop();
       setError(err instanceof DOMException && err.name === "NotAllowedError"
-        ? "Allow microphone access in your browser to blow snow."
+        ? "Allow the mic for this site in your browser. Check your browser’s mic permission in device settings too."
         : "Couldn’t start the microphone. Check your input device and try again.");
     }
   }

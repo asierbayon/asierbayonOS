@@ -8,13 +8,15 @@ import ts from "typescript";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-const compile = (file) => {
+const compile = (file, globals = {}) => {
   const exports = {};
-  const source = read(`../app/${file}.ts`);
+  const fileName = file.endsWith(".tsx") ? file : `${file}.ts`;
+  const source = read(`../app/${fileName}`);
   const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   });
-  vm.runInNewContext(outputText, { exports });
+  vm.runInNewContext(outputText, { exports, ...globals });
   return exports;
 };
 
@@ -167,6 +169,39 @@ test("referenced image files exist and hard-coded ratios match", () => {
     encoding: "utf8",
   });
   assert.match(og, /1200 x 630/);
+});
+
+test("Blow snow requests the mic during the tap and releases a late grant after cancellation", async () => {
+  const audio = Promise.withResolvers();
+  const permission = Promise.withResolvers();
+  let requested = false;
+  let stopped = false;
+  class AudioContext {
+    resume() { return audio.promise; }
+    close() { audio.resolve(); }
+  }
+  const hooks = {
+    useCallback: (fn) => fn,
+    useEffect: () => {},
+    useRef: (current) => ({ current }),
+    useState: (value) => [value, () => {}],
+  };
+  const { useSnowMicrophone } = compile("snow-microphone.tsx", {
+    require: (id) => id === "react" ? hooks : {},
+    AudioContext,
+    window: { AudioContext, clearTimeout },
+    navigator: { mediaDevices: { getUserMedia() {
+      requested = true;
+      return permission.promise;
+    } } },
+  });
+  const mic = useSnowMicrophone();
+  const starting = mic.toggle();
+  assert.equal(requested, true);
+  mic.stop();
+  permission.resolve({ getTracks: () => [{ stop() { stopped = true; } }] });
+  await starting;
+  assert.equal(stopped, true);
 });
 
 test("snow responds to sustained air turbulence and scales with its volume", () => {
