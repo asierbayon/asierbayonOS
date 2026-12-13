@@ -107,16 +107,16 @@ export const playlist: readonly NowPlayingTrack[] = [
     cover: youtubeThumbnail("XHpXR7AnQeo"),
   },
   {
-    videoId: "9vvYJgRJiZc",
+    videoId: "3GCSUSwcDwg",
     title: "Slide Away",
     artist: "Oasis",
-    cover: youtubeThumbnail("9vvYJgRJiZc"),
+    cover: youtubeThumbnail("3GCSUSwcDwg"),
   },
   {
-    videoId: "5TDj_xZps1o",
+    videoId: "qu3IsaSZRy4",
     title: "See The Sun",
     artist: "The Kooks",
-    cover: youtubeThumbnail("5TDj_xZps1o"),
+    cover: youtubeThumbnail("qu3IsaSZRy4"),
   },
 ];
 
