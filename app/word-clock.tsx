@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 
 const numbers = [
   "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
@@ -23,22 +24,31 @@ function timeWords(hour: number, minute: number) {
   return `${hours} ${minutes}`;
 }
 
-const WIDTH = 980;
+const COLUMNS = [224, 224, 84, 224, 224];
+const WIDTH = COLUMNS.reduce((sum, width) => sum + width);
 const ROWS = 29;
 const LINE_HEIGHT = 10;
 const FONT_SIZE = 8;
 
-// Sample the digit shapes one text row at a time.
+// Each digit has its own fixed cell and baseline, even with a proportional font.
 function clockLayout(digits: string, words: string) {
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = ROWS;
   const context = canvas.getContext("2d")!;
   context.font = "bold 400px system-ui, sans-serif";
-  const metrics = context.measureText(digits);
+  context.textAlign = "center";
+  const metrics = context.measureText("0123456789");
   const height = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
-  context.scale(WIDTH / metrics.width, ROWS / height);
-  context.fillText(digits, 0, metrics.actualBoundingBoxAscent);
+  const colon = context.measureText(":");
+  const colonBaseline = (height + colon.actualBoundingBoxAscent - colon.actualBoundingBoxDescent) / 2;
+  context.scale(1, ROWS / height);
+  let left = 0;
+  for (const [column, width] of COLUMNS.entries()) {
+    const baseline = digits[column] === ":" ? colonBaseline : metrics.actualBoundingBoxAscent;
+    context.fillText(digits[column], left + width / 2, baseline, width);
+    left += width;
+  }
   const pixels = context.getImageData(0, 0, WIDTH, ROWS).data;
   context.resetTransform();
   context.font = `600 ${FONT_SIZE}px system-ui, sans-serif`;
@@ -46,37 +56,60 @@ function clockLayout(digits: string, words: string) {
   const widths = Array.from(phrase, (letter) => context.measureText(letter).width);
   let index = 0;
 
-  // A stroke can end mid-word. Continue with the next letter after the gap.
-  function fitLine(available: number) {
+  const lines: { x: number; y: number; text: string; textLength: number }[] = [];
+  // Fill the gaps too, so the moving outline reveals stationary letters.
+  // Only visible strokes advance the sentence.
+  function fillLine(start: number, end: number, y: number, visible: boolean) {
+    let cursor = index;
     let text = "";
     let used = 0;
-    if (phrase[index] === " ") index = (index + 1) % phrase.length;
-    while (used + widths[index] <= available) {
-      text += phrase[index];
-      used += widths[index];
-      index = (index + 1) % phrase.length;
+    if (phrase[cursor] === " ") cursor = (cursor + 1) % phrase.length;
+    while (used + widths[cursor] <= end - start) {
+      text += phrase[cursor];
+      used += widths[cursor];
+      cursor = (cursor + 1) % phrase.length;
     }
+    if (visible) index = cursor;
     text = text.trimEnd();
     if (!text) return;
-    // Keep very short fragments from stretching across the tips of the digits.
-    const textLength = Math.min(available, context.measureText(text).width * 1.08);
-    return { text, textLength };
+    const textLength = Math.min(end - start, context.measureText(text).width * 1.08);
+    lines.push({ x: (start + end) / 2, y: y + 8, text, textLength });
   }
 
-  const lines = [];
+  const paths = COLUMNS.map(() => "");
   for (let row = 0; row < ROWS; row++) {
-    let start = -1;
-    for (let x = 0; x <= WIDTH; x++) {
-      const inside = x < WIDTH && pixels[(row * WIDTH + x) * 4 + 3] >= 128;
-      if (inside && start < 0) start = x;
-      if (!inside && start >= 0) {
-        const line = fitLine(x - start);
-        if (line) lines.push({ x: (start + x) / 2, y: row * LINE_HEIGHT + 8, ...line });
-        start = -1;
+    const y = row * LINE_HEIGHT;
+    let start = 0;
+    for (const [column, width] of COLUMNS.entries()) {
+      const end = start + width;
+      const edges: number[] = [];
+      let inside = false;
+      for (let x = start; x <= end; x++) {
+        const filled = x < end && pixels[(row * WIDTH + x) * 4 + 3] >= 128;
+        if (filled !== inside) {
+          edges.push(x);
+          inside = filled;
+        }
       }
+
+      // Use two spans per row for every numeral. A single stroke splits at
+      // its midpoint when a counter opens, as in the change from 7 to 8.
+      const a = edges[0] ?? start + width / 2;
+      const d = edges.at(-1) ?? a;
+      const b = edges.length >= 4 ? edges[1] : (a + d) / 2;
+      const c = edges.length >= 4 ? edges[2] : b;
+      paths[column] += `M${a} ${y}H${b}v${LINE_HEIGHT}H${a}ZM${c} ${y}H${d}v${LINE_HEIGHT}H${c}Z`;
+
+      let from = start;
+      for (const [i, edge] of edges.entries()) {
+        fillLine(from, edge, y, i % 2 === 1);
+        from = edge;
+      }
+      fillLine(from, end, y, false);
+      start = end;
     }
   }
-  return lines;
+  return { lines, paths };
 }
 
 export default function WordClock() {
@@ -96,7 +129,9 @@ export default function WordClock() {
   const minute = now.getMinutes();
   const digits = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
   const words = timeWords(hour, minute);
-  const lines = useMemo(() => clockLayout(digits, words), [digits, words]);
+  const clip = useId();
+  const reduceMotion = useReducedMotion();
+  const { lines, paths } = useMemo(() => clockLayout(digits, words), [digits, words]);
 
   return (
     <button type="button" aria-label={`It is ${words}. Click or press any key to wake`}>
@@ -108,17 +143,29 @@ export default function WordClock() {
         fontWeight="600"
         textAnchor="middle"
       >
-        {lines.map(({ x, y, text, textLength }) => (
-          <text
-            key={`${x}-${y}`}
-            x={x}
-            y={y}
-            textLength={textLength}
-            lengthAdjust="spacingAndGlyphs"
-          >
-            {text}
-          </text>
-        ))}
+        <clipPath id={clip}>
+          {paths.map((d, column) => (
+            <motion.path
+              key={column}
+              initial={false}
+              animate={{ d }}
+              transition={{ duration: reduceMotion ? 0 : 0.85, ease: [0.65, 0, 0.25, 1] }}
+            />
+          ))}
+        </clipPath>
+        <g clipPath={`url(#${clip})`}>
+          {lines.map(({ x, y, text, textLength }) => (
+            <text
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              textLength={textLength}
+              lengthAdjust="spacingAndGlyphs"
+            >
+              {text}
+            </text>
+          ))}
+        </g>
       </svg>
     </button>
   );
