@@ -15,7 +15,7 @@ function compile(file, globals = {}) {
   return exports;
 }
 
-function setup() {
+function setup(contentDocument = null) {
   const messages = new Set();
   const loads = new Set();
   const timers = new Map();
@@ -26,7 +26,13 @@ function setup() {
   let timerId = 0;
   const navigator = { onLine: true };
   const iframe = {
-    contentWindow: { postMessage: (data) => sent.push(JSON.parse(data)) },
+    contentDocument,
+    contentWindow: {
+      postMessage(data, origin) {
+        assert.equal(origin, 'https://www.youtube.com');
+        sent.push(JSON.parse(data));
+      },
+    },
     get src() { return 'https://www.youtube.com/embed/test?enablejsapi=1'; },
     set src(value) { assert.equal(value, this.src); reloads++; },
     addEventListener: (_, fn) => loads.add(fn),
@@ -45,7 +51,7 @@ function setup() {
   const connect = () => connectYouTubePlayer(iframe, 'test-player', () => ready++, () => failed++);
   const stop = connect();
   return {
-    sent, timers, messages, loads, navigator, connect, stop,
+    sent, timers, messages, loads, navigator, connect, stop, iframe, media,
     get reloads() { return reloads; },
     get ready() { return ready; },
     get failed() { return failed; },
@@ -58,6 +64,21 @@ function setup() {
     },
   };
 }
+
+test('waits out the initial same-origin document before messaging YouTube', () => {
+  const s = setup({ URL: 'about:blank' });
+  s.media.applyPlayerVolume(s.iframe, 65);
+  s.tick(1000);
+  assert.equal(s.sent.length, 0);
+
+  s.iframe.contentDocument = null;
+  for (const load of s.loads) load();
+  assert.equal(s.sent[0].event, 'listening');
+  s.reply();
+  assert.equal(s.ready, 1);
+  s.media.applyPlayerVolume(s.iframe, 65);
+  assert.deepEqual(s.sent.slice(1).map(m => m.func), ['setVolume', 'unMute']);
+});
 
 test('retries a lost handshake, including when iframe load already happened', () => {
   const s = setup();

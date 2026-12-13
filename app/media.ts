@@ -271,7 +271,10 @@ export const postPlayerMessage = (
   iframe: HTMLIFrameElement | null,
   message: Record<string, unknown>,
 ) => {
-  iframe?.contentWindow?.postMessage(JSON.stringify(message), YOUTUBE_ORIGIN);
+  // The initial about:blank inherits our origin. Once YouTube takes over,
+  // contentDocument is null and the handshake can reach the player.
+  if (!iframe || iframe.contentDocument) return;
+  iframe.contentWindow?.postMessage(JSON.stringify(message), YOUTUBE_ORIGIN);
 };
 
 export type YouTubeSession = {
