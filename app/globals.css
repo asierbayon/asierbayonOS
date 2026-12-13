@@ -68,7 +68,8 @@ body {
 .desktop {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  /* Focusing a partly offscreen window must not scroll the menu bar away. */
+  overflow: clip;
   background-image: url("/asier/wallpaper.jpg");
   background-size: cover;
   background-position: center;
@@ -87,7 +88,7 @@ body {
   height: 28px;
   position: absolute;
   inset: 0 0 auto;
-  z-index: 40;
+  z-index: 999;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -97,7 +98,7 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px) saturate(135%);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-  font-size: 13px;
+  font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 }
 .menu-bar > div {
   display: flex;
@@ -111,51 +112,10 @@ body {
 .menu-mark {
   width: 18px;
   height: 18px;
-  transform: translateY(-1px);
-}
-.cc-menu-button.menu-apple {
-  width: 36px;
-  height: 24px;
-  margin: 0 -10px;
-}
-.wifi-menu.apple-menu {
-  inset: 29px auto auto 6px;
-  width: 220px;
-  padding: 5px;
-  border-radius: 7px;
-  transform-origin: top left;
-}
-.apple-menu button {
-  border-radius: 4px;
-  padding: 4px 20px;
-  text-align: left;
-}
-.apple-menu button:hover,
-.apple-menu button:focus-visible {
-  background: #007aff;
-  outline: none;
-}
-.desktop-saver,
-.desktop-saver button {
-  max-width: none;
-  max-height: none;
-  width: 100vw;
-  height: 100dvh;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: black;
-  outline: none;
-}
-.desktop-saver button {
-  display: grid;
-  place-items: center;
-  cursor: none;
-}
-.desktop-saver svg {
-  width: 80vw;
-  height: 52dvh;
-  font-family: system-ui, sans-serif;
+  display: block;
+  /* Center the apple body with the text, leaving room for the leaf. */
+  position: relative;
+  top: -1.5px;
 }
 .battery {
   width: 21px;
@@ -2262,7 +2222,7 @@ body {
 }
 .cc-menu-button:hover,
 .cc-menu-button.active {
-  background: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.2);
 }
 .cc-menu-button:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.8);

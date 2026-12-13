@@ -36,8 +36,8 @@ import WeatherApp from "./weather-app";
 import YouTubeApp from "./youtube";
 import { useYouTubeConnection, YouTubeStartupError } from "./use-youtube-connection";
 import ChatGPTApp from "./chatgpt";
-import StartupScreen, { AppleLogo } from "./startup-screen";
-import WordClock from "./word-clock";
+import StartupScreen from "./startup-screen";
+import DesktopMenuBar, { menuBarPanelMotion, useMenuBarPanel } from "./desktop-menu";
 import {
   useOfflinePlayback,
   useYouTubeOfflinePlayback,
@@ -74,6 +74,9 @@ type Project = {
   url?: string;
   image: string;
 };
+
+const randomItem = <T,>(items: readonly T[]) =>
+  items[Math.floor(Math.random() * items.length)];
 
 const projects: Project[] = [
   {
@@ -249,7 +252,7 @@ type WindowAppId = Exclude<
 >;
 type NotesTarget = { noteId: string; view?: NotesView };
 type WindowState =
-  | ({ kind: "notes" } & NotesTarget)
+  | ({ kind: "notes"; revision?: number } & NotesTarget)
   | { kind: "app"; app: WindowAppId }
   | { kind: "folder" }
   | { kind: "video" }
@@ -285,9 +288,13 @@ type WindowStackProps = {
 function Clock({ compact = false }: { compact?: boolean }) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    setNow(new Date());
-    const timer = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => window.clearInterval(timer);
+    const tick = () => {
+      const date = new Date();
+      setNow(date);
+      timer = window.setTimeout(tick, 60_000 - date.getTime() % 60_000);
+    };
+    let timer = window.setTimeout(tick, 0);
+    return () => window.clearTimeout(timer);
   }, []);
   if (!now) return <span>{compact ? "14:08" : "Wed 14:08"}</span>;
   const time = now.toLocaleTimeString([], {
@@ -295,7 +302,11 @@ function Clock({ compact = false }: { compact?: boolean }) {
     minute: "2-digit",
     hour12: false,
   });
-  const day = now.toLocaleDateString("en-US", { weekday: "short" });
+  const day = now.toLocaleDateString("en-GB", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  }).replace(",", "");
   return <span>{compact ? time : `${day} ${time}`}</span>;
 }
 
@@ -1417,13 +1428,14 @@ const NotesApp = ({ noteId, view = "note" }: NotesTarget) => {
 };
 
 const NotesWindow = ({
+  revision,
   noteId,
   view,
   onClose,
   ...stackProps
-}: NotesTarget & { onClose: () => void } & WindowStackProps) => (
+}: NotesTarget & { revision?: number; onClose: () => void } & WindowStackProps) => (
   <WindowShell title="Notes" onClose={onClose} {...stackProps}>
-    <NotesApp key={`${noteId}-${view}`} noteId={noteId} view={view} />
+    <NotesApp key={revision} noteId={noteId} view={view} />
   </WindowShell>
 );
 
@@ -3496,94 +3508,6 @@ const mobileShortcuts = [
   { icon: "calculator", label: "Calculator" },
   { icon: "camera", label: "Camera" },
 ] as const;
-
-const useMenuBarPanel = (isOpen: boolean, onClose: () => void) => {
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    panelRef.current?.focus();
-    const handlePointerDownOutside = (event: PointerEvent) => {
-      const target = event.target as Element;
-      if (panelRef.current?.contains(target)) {
-        return;
-      }
-      if (target.closest(".cc-menu-button")) {
-        return;
-      }
-      onClose();
-    };
-    document.addEventListener("pointerdown", handlePointerDownOutside);
-    return () =>
-      document.removeEventListener("pointerdown", handlePointerDownOutside);
-  }, [isOpen, onClose]);
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape") {
-      return;
-    }
-    onClose();
-  };
-
-  return { panelRef, handleKeyDown };
-};
-
-const menuBarPanelMotion = {
-  initial: { opacity: 0, y: -6, scale: 0.97 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  exit: { opacity: 0, y: -6, scale: 0.97 },
-  transition: { duration: 0.16, ease: "easeOut" },
-} as const;
-
-function DesktopAppleMenu({
-  onStart,
-  onClose,
-}: {
-  onStart: () => void;
-  onClose: () => void;
-}) {
-  const { panelRef, handleKeyDown } = useMenuBarPanel(true, onClose);
-  return (
-    <motion.div
-      ref={panelRef}
-      className="wifi-menu apple-menu desktop-only"
-      role="dialog"
-      aria-label="Apple"
-      tabIndex={-1}
-      {...menuBarPanelMotion}
-      onKeyDown={handleKeyDown}
-    >
-      <button type="button" onClick={onStart}>Start Screen Saver</button>
-    </motion.div>
-  );
-}
-
-function ScreenSaver({ onClose }: { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const element = dialog.current!;
-    element.showModal();
-    return () => element.close();
-  }, []);
-
-  return (
-    <dialog
-      ref={dialog}
-      aria-label="Screen saver"
-      className="desktop-saver"
-      onClick={onClose}
-      onCancel={onClose}
-      onKeyDown={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-    >
-      <WordClock />
-    </dialog>
-  );
-}
 
 const DesktopWifiMenu = ({
   isOpen,
@@ -6553,8 +6477,6 @@ const byMostRecent = (first: OpenWindow, second: OpenWindow) =>
 
 type SwitcherSession = { entryId: number | null };
 
-type MenuBarPanelId = "apple" | "screenSaver" | "wifi" | "battery" | "controlCenter";
-
 const TEXT_ENTRY_TYPES = new Set([
   "email",
   "number",
@@ -6709,7 +6631,8 @@ export default function Home() {
     : defaultDesktopPositions;
   const iconPositions = savedIconPositions ?? layoutIconPositions;
   const isDesktopLayoutReady = iconPositionsReady && desktopSize !== null;
-  const [openMenuBarPanel, setOpenMenuBarPanel] = useState<MenuBarPanelId | null>(null);
+  const [iconsHidden, setIconsHidden] = useState(false);
+  const [previousLayout, setPreviousLayout] = useState<Record<string, IconPosition> | null>(null);
   const [isLowPowerMode, setIsLowPowerMode] = useState(false);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [brightness, setBrightness] = useState(100);
@@ -6837,7 +6760,8 @@ export default function Home() {
   }, [foregroundId, isSwitcherOpen]);
 
   const openNotes = (target: NotesTarget) => {
-    addWindow({ kind: "notes", ...target });
+    // Reopen the requested note even after navigation within the existing window.
+    addWindow({ kind: "notes", revision: nextWindowId.current, ...target });
   };
 
   useLayoutEffect(() => {
@@ -6920,10 +6844,22 @@ export default function Home() {
     setSelected(id);
   };
   const handleMoveIcon = (id: string, position: IconPosition) => {
+    setPreviousLayout(iconPositions);
     setSavedIconPositions((current) => ({
       ...(current ?? iconPositions),
       [id]: position,
     }));
+  };
+  const shuffleFiles = () => {
+    const ids = [...DESKTOP_ICON_ORDER, STRAY_ICON_ID];
+    const shift = 1 + Math.floor(Math.random() * (ids.length - 1));
+    const next = { ...iconPositions };
+    ids.forEach((id, index) => {
+      next[id] = positionFor(iconPositions, ids[(index + shift) % ids.length]);
+    });
+    setPreviousLayout(iconPositions);
+    setSavedIconPositions(next);
+    setIconsHidden(false);
   };
   const openApp = (app: DockApp) => {
     if ("href" in app) return;
@@ -6946,6 +6882,10 @@ export default function Home() {
     }
     addWindow({ kind: "app", app: app.id });
   };
+  const launch = (id: Exclude<AppId, LinkedAppId>) => {
+    const app = apps.find((item) => item.id === id);
+    if (app) openApp(app);
+  };
   const minimizedWindows = openWindows
     .filter((item) => item.minimizedAt !== null)
     .sort(byMinimizeOrder)
@@ -6967,26 +6907,6 @@ export default function Home() {
       airplane: isConnected ? false : current.airplane,
     }));
   };
-  const toggleMenuBarPanel = (id: MenuBarPanelId) => {
-    setOpenMenuBarPanel((current) => (current === id ? null : id));
-  };
-  const handleControlCenterButtonClick = () => toggleMenuBarPanel("controlCenter");
-  const handleWifiButtonClick = () => toggleMenuBarPanel("wifi");
-  const handleBatteryButtonClick = () => toggleMenuBarPanel("battery");
-  const handleCloseMenuBarPanel = useCallback(() => {
-    setOpenMenuBarPanel(null);
-  }, []);
-  useEffect(() => {
-    if (openMenuBarPanel !== "apple" && openMenuBarPanel !== "screenSaver") return;
-    const mobile = window.matchMedia(MOBILE_QUERY);
-    mobile.addEventListener("change", handleCloseMenuBarPanel);
-    return () => mobile.removeEventListener("change", handleCloseMenuBarPanel);
-  }, [openMenuBarPanel, handleCloseMenuBarPanel]);
-  const isAppleMenuOpen = openMenuBarPanel === "apple";
-  const isControlCenterOpen = openMenuBarPanel === "controlCenter";
-  const isWifiMenuOpen = openMenuBarPanel === "wifi";
-  const isBatteryMenuOpen = openMenuBarPanel === "battery";
-
   const { weather: zurichWeather, status: weatherStatus } = useZurichWeather(isOffline);
   const canVideoTakePlayback = (item: OpenWindow) => {
     if (item.content.kind !== "video") return false;
@@ -7055,82 +6975,128 @@ export default function Home() {
         Asier Bayon — interactive desktop portfolio
       </h1>
 
-      <div className="menu-bar desktop-only">
-        <div>
-          <button
-            type="button"
-            className={`cc-menu-button menu-apple ${isAppleMenuOpen ? "active" : ""}`}
-            aria-label="Apple"
-            aria-expanded={isAppleMenuOpen}
-            aria-haspopup="dialog"
-            onClick={() => toggleMenuBarPanel("apple")}
-          >
-            <AppleLogo className="menu-mark" />
-          </button>
-          <b>Asier</b>
-          <span>File</span>
-          <span>Edit</span>
-          <span>View</span>
-          <span>Window</span>
-          <span>Help</span>
-        </div>
-        <div>
-          <button
-            type="button"
-            className={`cc-menu-button menu-wifi ${isWifiMenuOpen ? "active" : ""}`}
-            aria-label={isOffline ? "Wi-Fi: Not connected" : "Wi-Fi: Connected"}
-            aria-expanded={isWifiMenuOpen}
-            aria-haspopup="dialog"
-            onClick={handleWifiButtonClick}
-          >
-            <ControlIcon name={isOffline ? "wifiOff" : "wifi"} />
-          </button>
-          <button
-            type="button"
-            className={`cc-menu-button menu-battery ${isBatteryMenuOpen ? "active" : ""}`}
-            aria-label={`Battery: ${BATTERY_LEVEL}%${isLowPowerMode ? ", Low Power Mode" : ""}`}
-            aria-expanded={isBatteryMenuOpen}
-            aria-haspopup="dialog"
-            onClick={handleBatteryButtonClick}
-          >
-            <MenuBarBattery isLowPowerMode={isLowPowerMode} />
-          </button>
-          <button
-            type="button"
-            className={`cc-menu-button ${isControlCenterOpen ? "active" : ""}`}
-            aria-label="Control Center"
-            aria-expanded={isControlCenterOpen}
-            aria-haspopup="dialog"
-            onClick={handleControlCenterButtonClick}
-          >
-            <ControlIcon name="controlCenter" />
-          </button>
-          <Clock />
-        </div>
-      </div>
-      {isAppleMenuOpen && (
-        <DesktopAppleMenu
-          onStart={() => setOpenMenuBarPanel("screenSaver")}
-          onClose={handleCloseMenuBarPanel}
-        />
-      )}
-      {openMenuBarPanel === "screenSaver" && <ScreenSaver onClose={handleCloseMenuBarPanel} />}
-      <DesktopWifiMenu
-        isOpen={isWifiMenuOpen}
-        isConnected={!isOffline}
-        onConnectedChange={handleWifiConnectedChange}
-        onClose={handleCloseMenuBarPanel}
-      />
-      <DesktopBatteryMenu
-        isOpen={isBatteryMenuOpen}
-        isLowPowerMode={isLowPowerMode}
-        onLowPowerModeChange={setIsLowPowerMode}
-        onClose={handleCloseMenuBarPanel}
-      />
-      <DesktopControlCenter
-        isOpen={isControlCenterOpen}
-        controls={controls}
-        onClose={handleCloseMenuBarPanel}
+      <DesktopMenuBar
+        clock={<Clock />}
+        email={CONTACT_EMAIL}
+        iconsHidden={iconsHidden}
+        onToggleIcons={() => setIconsHidden(!iconsHidden)}
+        profile={[
+          { label: "About Asier", run: () => openNotes({ noteId: "about" }) },
+          { label: "Read My Essay", run: () => openNotes({ noteId: "crypto-journey" }) },
+          { label: "My Camera Roll", run: () => launch("photos") },
+          { label: "Write Me an Email…", run: () => launch("mail"), divider: true },
+        ]}
+        files={[
+          { label: "Open Projects", run: handleOpenProjectsFolder },
+          { label: "Random Project", run: () => openNotes({ noteId: randomItem(projects).id }) },
+          ...memeImages.map((meme, index) => ({
+            label: meme.label,
+            icon: meme.src,
+            divider: index === 0,
+            run: () => handleOpenMemeImage(meme.id),
+          })),
+          {
+            label: "Don't Open",
+            icon: "/asier/doc-icons/folder.png",
+            run: handleOpenSecretFolder,
+          },
+        ]}
+        layout={[
+          {
+            label: "Undo Last Move",
+            disabled: !previousLayout,
+            run: () => {
+              setSavedIconPositions(previousLayout);
+              setPreviousLayout(null);
+              setIconsHidden(false);
+            },
+          },
+          { label: "Shuffle Files", run: shuffleFiles },
+          {
+            label: "Clean Up Desktop",
+            run: () => {
+              setPreviousLayout(iconPositions);
+              setSavedIconPositions(layoutIconPositions);
+              setIconsHidden(false);
+            },
+          },
+        ]}
+        windows={[
+          { label: "New Finder Window", run: handleOpenSecretFolder },
+          {
+            label: "Minimize",
+            disabled: !foregroundWindow,
+            run: () => {
+              if (foregroundWindow) minimizeWindow(foregroundWindow.id);
+            },
+          },
+          { label: "Show Desktop", disabled: !foregroundWindow, run: handleGoHome },
+          {
+            label: "Bring All to Front",
+            disabled: minimizedWindows.length === 0,
+            run: () =>
+              setOpenWindows((current) =>
+                current.map((item) => ({ ...item, minimizedAt: null })),
+              ),
+          },
+        ]}
+        help={[
+          { label: "Ask ChatGPT", run: () => launch("chatgpt") },
+          {
+            label: "I’m Feeling Lucky",
+            run: () => handleOpenMemeImage(randomItem(memeImages).id),
+          },
+        ]}
+        search={[
+          ...apps
+            .filter((app) => !("href" in app))
+            .map((app) => ({
+              label: app.name,
+              icon: app.icon,
+              run: () => openApp(app),
+            })),
+          ...projects.map((project) => ({
+            label: project.title,
+            icon: project.image,
+            run: () => openNotes({ noteId: project.id }),
+          })),
+        ]}
+        status={[
+          {
+            id: "wifi",
+            label: isOffline ? "Wi-Fi: Not connected" : "Wi-Fi: Connected",
+            icon: <ControlIcon name={isOffline ? "wifiOff" : "wifi"} />,
+            panel: (isOpen, onClose) => (
+              <DesktopWifiMenu
+                isOpen={isOpen}
+                onClose={onClose}
+                isConnected={!isOffline}
+                onConnectedChange={handleWifiConnectedChange}
+              />
+            ),
+          },
+          {
+            id: "battery",
+            label: `Battery: ${BATTERY_LEVEL}%${isLowPowerMode ? ", Low Power Mode" : ""}`,
+            icon: <MenuBarBattery isLowPowerMode={isLowPowerMode} />,
+            panel: (isOpen, onClose) => (
+              <DesktopBatteryMenu
+                isOpen={isOpen}
+                onClose={onClose}
+                isLowPowerMode={isLowPowerMode}
+                onLowPowerModeChange={setIsLowPowerMode}
+              />
+            ),
+          },
+          {
+            id: "controlCenter",
+            label: "Control Center",
+            icon: <ControlIcon name="controlCenter" />,
+            panel: (isOpen, onClose) => (
+              <DesktopControlCenter isOpen={isOpen} controls={controls} onClose={onClose} />
+            ),
+          },
+        ]}
       />
       <MobileControlCenter controls={controls} />
       <div
@@ -7149,6 +7115,7 @@ export default function Home() {
 
       <div
         ref={desktopFilesRef}
+        style={iconsHidden ? { visibility: "hidden" } : undefined}
         className={`desktop-files desktop-only ${isDesktopLayoutReady ? "ready" : ""}`}
       >
         <DesktopIcon
@@ -7274,6 +7241,7 @@ export default function Home() {
             <NotesWindow
               key={window.id}
               noteId={window.content.noteId}
+              revision={window.content.revision}
               view={window.content.view}
               onClose={onClose}
               {...stackProps}
