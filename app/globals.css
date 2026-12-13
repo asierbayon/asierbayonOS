@@ -3659,9 +3659,7 @@ body {
      outside the layout viewport that .desktop fills. The wallpaper and open apps
      overhang the bottom edge so that area never shows bare. The clip stands in
      for overflow: hidden; the wallpaper stays inside .desktop so glass effects
-     still blur it. The wallpaper keeps its viewport framing so the blurred home
-     screen behind the app switcher matches what is on screen; a mirrored copy
-     fills the overhang. */
+     still blur it. A mirrored copy fills the overhang. */
   :root {
     --below-viewport: 160px;
   }
@@ -3671,7 +3669,8 @@ body {
     background-image: none;
   }
   .desktop::before,
-  .desktop::after {
+  .desktop::after,
+  .app-switcher-backdrop::before {
     background:
       linear-gradient(to bottom, rgba(0, 0, 0, 0.1), transparent 25%, rgba(0, 0, 0, 0.25)),
       url("/asier/wallpaper.jpg") 51% center / cover no-repeat;
@@ -5640,11 +5639,18 @@ body {
     position: absolute;
     z-index: 29;
     inset: 0 0 calc(-1 * var(--below-viewport));
-    background: rgba(0, 0, 0, 0.3);
-    -webkit-backdrop-filter: blur(24px) saturate(140%);
-    backdrop-filter: blur(24px) saturate(140%);
+    overflow: hidden;
+    background: #201d21;
     animation: app-switcher-fade-in 0.35s ease both;
     transition: opacity 0.32s ease;
+  }
+  /* Blur only the wallpaper. Keep the widgets, dock and falling snow out of
+     the blur, and let the filter extend past the sides without a visible seam. */
+  .app-switcher-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0 -48px var(--below-viewport);
+    filter: blur(20px) brightness(0.68) saturate(1.15);
   }
   .app-switcher-backdrop[data-exiting="true"] {
     opacity: 0;
