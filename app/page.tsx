@@ -36,7 +36,8 @@ import WeatherApp from "./weather-app";
 import YouTubeApp from "./youtube";
 import { useYouTubeConnection, YouTubeStartupError } from "./use-youtube-connection";
 import ChatGPTApp from "./chatgpt";
-import StartupScreen from "./startup-screen";
+import StartupScreen, { AppleLogo } from "./startup-screen";
+import WordClock from "./word-clock";
 import {
   useOfflinePlayback,
   useYouTubeOfflinePlayback,
@@ -3536,6 +3537,54 @@ const menuBarPanelMotion = {
   transition: { duration: 0.16, ease: "easeOut" },
 } as const;
 
+function DesktopAppleMenu({
+  onStart,
+  onClose,
+}: {
+  onStart: () => void;
+  onClose: () => void;
+}) {
+  const { panelRef, handleKeyDown } = useMenuBarPanel(true, onClose);
+  return (
+    <motion.div
+      ref={panelRef}
+      className="wifi-menu apple-menu desktop-only"
+      role="dialog"
+      aria-label="Apple"
+      tabIndex={-1}
+      {...menuBarPanelMotion}
+      onKeyDown={handleKeyDown}
+    >
+      <button type="button" onClick={onStart}>Start Screen Saver</button>
+    </motion.div>
+  );
+}
+
+function ScreenSaver({ onClose }: { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label="Screen saver"
+      className="desktop-saver"
+      onClick={onClose}
+      onCancel={onClose}
+      onKeyDown={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      <WordClock />
+    </dialog>
+  );
+}
+
 const DesktopWifiMenu = ({
   isOpen,
   isConnected,
@@ -6504,7 +6553,7 @@ const byMostRecent = (first: OpenWindow, second: OpenWindow) =>
 
 type SwitcherSession = { entryId: number | null };
 
-type MenuBarPanelId = "wifi" | "battery" | "controlCenter";
+type MenuBarPanelId = "apple" | "screenSaver" | "wifi" | "battery" | "controlCenter";
 
 const TEXT_ENTRY_TYPES = new Set([
   "email",
@@ -6927,6 +6976,13 @@ export default function Home() {
   const handleCloseMenuBarPanel = useCallback(() => {
     setOpenMenuBarPanel(null);
   }, []);
+  useEffect(() => {
+    if (openMenuBarPanel !== "apple" && openMenuBarPanel !== "screenSaver") return;
+    const mobile = window.matchMedia(MOBILE_QUERY);
+    mobile.addEventListener("change", handleCloseMenuBarPanel);
+    return () => mobile.removeEventListener("change", handleCloseMenuBarPanel);
+  }, [openMenuBarPanel, handleCloseMenuBarPanel]);
+  const isAppleMenuOpen = openMenuBarPanel === "apple";
   const isControlCenterOpen = openMenuBarPanel === "controlCenter";
   const isWifiMenuOpen = openMenuBarPanel === "wifi";
   const isBatteryMenuOpen = openMenuBarPanel === "battery";
@@ -7001,7 +7057,16 @@ export default function Home() {
 
       <div className="menu-bar desktop-only">
         <div>
-          <span className="menu-mark" />
+          <button
+            type="button"
+            className={`cc-menu-button menu-apple ${isAppleMenuOpen ? "active" : ""}`}
+            aria-label="Apple"
+            aria-expanded={isAppleMenuOpen}
+            aria-haspopup="dialog"
+            onClick={() => toggleMenuBarPanel("apple")}
+          >
+            <AppleLogo className="menu-mark" />
+          </button>
           <b>Asier</b>
           <span>File</span>
           <span>Edit</span>
@@ -7043,6 +7108,13 @@ export default function Home() {
           <Clock />
         </div>
       </div>
+      {isAppleMenuOpen && (
+        <DesktopAppleMenu
+          onStart={() => setOpenMenuBarPanel("screenSaver")}
+          onClose={handleCloseMenuBarPanel}
+        />
+      )}
+      {openMenuBarPanel === "screenSaver" && <ScreenSaver onClose={handleCloseMenuBarPanel} />}
       <DesktopWifiMenu
         isOpen={isWifiMenuOpen}
         isConnected={!isOffline}
