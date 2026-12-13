@@ -85,13 +85,6 @@ const menuNames = ["Apple", "Asier", "File", "Edit", "View", "Window", "Help"] a
 type MenuName = (typeof menuNames)[number];
 type Panel = MenuName | StatusItem["id"] | "Calendar";
 
-const wallpapers = [
-  { name: "Original", url: "/asier/wallpaper.jpg" },
-  { name: "Alpenglow", url: "/asier/instagram/alpenglow.webp" },
-  { name: "Glacier lake", url: "/asier/instagram/glacier-lake.webp" },
-  { name: "Milky Way", url: "/asier/instagram/milky-way.webp" },
-];
-
 function Calendar({ onClose }: { onClose: () => void }) {
   const { panelRef, handleKeyDown } = useMenuBarPanel(true, onClose);
   const [now, setNow] = useState(() => new Date());
@@ -157,14 +150,12 @@ function CommandPanel({
   search,
   onClose,
   onSwitch,
-  children,
 }: {
   name: MenuName;
   items: Command[];
   search: Command[];
   onClose: () => void;
   onSwitch: (name: MenuName) => void;
-  children?: ReactNode;
 }) {
   const { panelRef, handleKeyDown } = useMenuBarPanel(true, onClose);
   const [query, setQuery] = useState("");
@@ -230,7 +221,6 @@ function CommandPanel({
           />
         </label>
       )}
-      {children}
       {results.map((item, index) => (
         <Fragment key={index}>
           {item.divider && !filter && <hr />}
@@ -283,15 +273,7 @@ function CommandPanel({
   );
 }
 
-function SystemDialog({
-  saver,
-  wallpaper,
-  onClose,
-}: {
-  saver: boolean;
-  wallpaper: string;
-  onClose: () => void;
-}) {
+function SystemDialog({ saver, onClose }: { saver: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const element = dialog.current!;
@@ -319,7 +301,7 @@ function SystemDialog({
           <button aria-label="Close" onClick={onClose}>
             ×
           </button>
-          <div className="about-display" style={{ backgroundImage: `url("${wallpaper}")` }} />
+          <div className="about-display" />
           <h2>AsierOS</h2>
           <p>Alpine Edition</p>
           <dl>
@@ -367,7 +349,6 @@ export default function DesktopMenuBar({
 }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const [dialog, setDialog] = useState<"about" | "saver" | null>(null);
-  const [wallpaper, setWallpaper] = useState(wallpapers[0]);
   const [notice, setNotice] = useState("");
   const close = useCallback(() => setPanel(null), []);
   // A click that follows a hover switch should leave the new menu open.
@@ -465,12 +446,6 @@ export default function DesktopMenuBar({
 
   return (
     <>
-      {wallpaper !== wallpapers[0] && (
-        <div
-          className="desktop-only desktop-wallpaper"
-          style={{ backgroundImage: `url("${wallpaper.url}")` }}
-        />
-      )}
       <div className="menu-bar desktop-only" role="group" aria-label="Desktop menu bar">
         <div>
           {menuNames.map((name) =>
@@ -500,35 +475,13 @@ export default function DesktopMenuBar({
           search={[...profile, ...files, ...search]}
           onSwitch={setPanel}
           onClose={close}
-        >
-          {activeMenu === "View" && (
-            <div className="wallpaper-picker">
-              <small>Wallpaper</small>
-              {wallpapers.map((photo) => (
-                <button
-                  key={photo.name}
-                  aria-label={photo.name}
-                  title={photo.name}
-                  aria-pressed={photo === wallpaper}
-                  style={{ backgroundImage: `url("${photo.url}")` }}
-                  onClick={() => setWallpaper(photo)}
-                />
-              ))}
-            </div>
-          )}
-        </CommandPanel>
+        />
       )}
       {status.map((item) => (
         <Fragment key={item.id}>{item.panel(panel === item.id, close)}</Fragment>
       ))}
       {panel === "Calendar" && <Calendar onClose={close} />}
-      {dialog && (
-        <SystemDialog
-          saver={dialog === "saver"}
-          wallpaper={wallpaper.url}
-          onClose={() => setDialog(null)}
-        />
-      )}
+      {dialog && <SystemDialog saver={dialog === "saver"} onClose={() => setDialog(null)} />}
       {notice && (
         <div role="status" className="desktop-only menu-notice">
           {notice}
