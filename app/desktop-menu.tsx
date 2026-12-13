@@ -67,9 +67,11 @@ type Command = {
   label: string;
   run: () => void;
   icon?: string;
+  iconPlate?: number;
   divider?: boolean;
   disabled?: boolean;
   checked?: boolean;
+  minimized?: boolean;
 };
 
 type StatusItem = {
@@ -237,14 +239,42 @@ function CommandPanel({
             className="desktop-command"
             disabled={item.disabled}
             aria-pressed={item.checked}
+            title={item.minimized ? "Minimized" : undefined}
             onClick={() => {
               onClose();
               item.run();
             }}
           >
-            <span aria-hidden="true">{item.checked && "✓"}</span>
-            {item.icon && <i style={{ backgroundImage: `url("${item.icon}")` }} />}
+            <span aria-hidden="true">{name !== "Window" && item.checked && "✓"}</span>
+            {item.icon && (
+              <i
+                className={name === "Window" ? "window-menu-icon" : undefined}
+                style={{
+                  backgroundImage: `url("${item.icon}")`,
+                  backgroundSize: item.iconPlate ? `${100 / item.iconPlate}%` : undefined,
+                }}
+              />
+            )}
             {item.label}
+            {name === "Window" && (item.checked || item.minimized) && (
+              <svg
+                className="window-menu-state"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                aria-hidden="true"
+              >
+                <circle cx="7" cy="7" r="7" fill={item.minimized ? "#ffbd2e" : "#0a84ff"} />
+                <path
+                  d={item.minimized ? "M4 7h6" : "M3.7 7.2 6 9.5 10.4 4.7"}
+                  fill="none"
+                  stroke={item.minimized ? "#704100" : "white"}
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
           </button>
         </Fragment>
       ))}

@@ -1558,6 +1558,7 @@ type MinimizedWindowTile = {
   id: number;
   label: string;
   icon?: string;
+  iconPlate?: number;
   preview?: string;
   variant: "paper" | "dark";
 };
@@ -6456,7 +6457,7 @@ const describeMinimizedWindow = (item: OpenWindow): MinimizedWindowTile => {
   const app = apps.find((entry) => entry.id === windowAppId(item));
   if (!app) return { id, label: "Window", variant: "paper" };
   const variant = DARK_SURFACE_IDS.has(app.id) ? "dark" : "paper";
-  return { id, label: app.name, icon: app.icon, variant };
+  return { id, label: app.name, icon: app.icon, iconPlate: ICON_PLATE[app.id], variant };
 };
 
 const readStatusTone = (item: OpenWindow | null): StatusTone => {
@@ -6892,7 +6893,11 @@ export default function Home() {
     .map(describeMinimizedWindow);
   const switcherCards = [...openWindows]
     .sort(byMostRecent)
-    .map(describeMinimizedWindow);
+    .map((item) => ({
+      ...describeMinimizedWindow(item),
+      kind: item.content.kind,
+      minimized: item.minimizedAt !== null,
+    }));
   const desktopClassName = ["desktop", isSwitcherOpen && "mobile-switcher-open"]
     .filter(Boolean)
     .join(" ");
@@ -7039,6 +7044,15 @@ export default function Home() {
                 current.map((item) => ({ ...item, minimizedAt: null })),
               ),
           },
+          ...switcherCards.map((item, index) => ({
+            label: item.label,
+            icon: item.kind === "video" ? "/asier/doc-icons/movie.svg" : item.icon ?? item.preview,
+            iconPlate: item.iconPlate,
+            divider: index === 0,
+            checked: item.id === foregroundId,
+            minimized: item.minimized,
+            run: () => focusWindow(item.id),
+          })),
         ]}
         help={[
           { label: "Ask ChatGPT", run: () => launch("chatgpt") },
