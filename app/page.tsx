@@ -29,6 +29,7 @@ import {
 import CitizenXOverview from "./citizenx";
 import InstagramProfile from "./instagram";
 import PhotosApp from "./photos";
+import GearApp from "./gear";
 import FacebookFeed from "./facebook";
 import HomeIndicatorSpacer from "./home-indicator-spacer";
 import WeatherWidget, { useZurichWeather } from "./weather";
@@ -224,6 +225,7 @@ const apps = [
   { id: "spotify", name: "Spotify", icon: "/asier/doc-icons/spotify.svg" },
   { id: "youtube", name: "YouTube", icon: "/asier/doc-icons/youtube.svg" },
   { id: "chatgpt", name: "ChatGPT", icon: "/asier/doc-icons/chatgpt.svg" },
+  { id: "gear", name: "Gear", icon: "/asier/doc-icons/gear.png" },
   {
     id: "x",
     name: "X",
@@ -1450,6 +1452,7 @@ const ICON_PLATE: Record<AppId, number> = {
   spotify: 1,
   youtube: 1,
   chatgpt: 1,
+  gear: 1,
   mail: 840 / 1024,
   x: 104 / 128,
   instagram: 104 / 128,
@@ -1737,9 +1740,17 @@ const BrowserLockIcon = () => (
 
 function AppWindow({
   app,
+  volume,
   onClose,
   ...stackProps
-}: { app: WindowAppId; onClose: () => void } & WindowStackProps) {
+}: { app: WindowAppId; volume: number; onClose: () => void } & WindowStackProps) {
+  if (app === "gear") {
+    return (
+      <WindowShell title="Gear" variant="dark" onClose={onClose} {...stackProps}>
+        <GearApp volume={volume} />
+      </WindowShell>
+    );
+  }
   if (app === "citizenx") {
     return (
       <WindowShell title="CitizenX" onClose={onClose} {...stackProps}>
@@ -6474,7 +6485,7 @@ const windowAppId = ({ content }: OpenWindow) => {
 const byMinimizeOrder = (first: OpenWindow, second: OpenWindow) =>
   (first.minimizedAt ?? 0) - (second.minimizedAt ?? 0);
 
-const DARK_SURFACE_IDS = new Set<string>(["spotify", "youtube", "instagram", "weather", "video"]);
+const DARK_SURFACE_IDS = new Set<string>(["spotify", "youtube", "instagram", "weather", "video", "gear"]);
 
 const describeMinimizedWindow = (item: OpenWindow): MinimizedWindowTile => {
   const { id, content } = item;
@@ -7318,6 +7329,7 @@ export default function Home() {
             <AppWindow
               key={window.id}
               app={window.content.app}
+              volume={volume}
               onClose={onClose}
               {...stackProps}
             />
