@@ -118,6 +118,12 @@ export const playlist: readonly NowPlayingTrack[] = [
     artist: "The Kooks",
     cover: youtubeThumbnail("qu3IsaSZRy4"),
   },
+  {
+    videoId: "2cSWZF4Ytt4",
+    title: "Name",
+    artist: "Goo Goo Dolls",
+    cover: appleCover("Music125/v4/9d/a3/30/9da3309b-75ff-eaea-c2a9-3534eb8e5e23/093624918820.jpg"),
+  },
 ];
 
 const channelAvatar = (path: string) =>
