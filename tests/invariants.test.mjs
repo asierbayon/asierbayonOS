@@ -171,6 +171,25 @@ test("referenced image files exist and hard-coded ratios match", () => {
   assert.match(og, /1200 x 630/);
 });
 
+test("Gear zoom preserves the point under the gesture and keeps the skier in frame", () => {
+  const { fullView, faceView, zoomSkier } = compile("gear-zoom");
+  const upper = zoomSkier(fullView, 2, 0.4);
+  assert.equal(upper.offset, 0.2);
+  const pinch = zoomSkier(upper, 4, 0.2, 0.1);
+  assert.equal(pinch.offset, 0.275);
+  const feet = zoomSkier(pinch, 10, 0, -5);
+  assert.equal(feet.zoom, 4);
+  assert.equal(feet.offset, -0.375);
+  assert.equal(zoomSkier(feet, 4, 0, 5).offset, 0.375);
+  assert.equal(zoomSkier(feet, 0.5, -0.4), fullView);
+  let stepped = fullView;
+  for (let zoom = 1.5; zoom <= 4; zoom += 0.5) stepped = zoomSkier(stepped, zoom);
+  assert.equal(faceView.zoom, stepped.zoom);
+  assert.ok(Math.abs(faceView.offset - stepped.offset) < 1e-12);
+  assert.equal(zoomSkier(faceView, 3.5).zoom, 3.5);
+  assert.ok(zoomSkier(faceView, 4, 0, -0.1).offset < faceView.offset);
+});
+
 test("Blow snow requests the mic during the tap and releases a late grant after cancellation", async () => {
   const audio = Promise.withResolvers();
   const permission = Promise.withResolvers();
