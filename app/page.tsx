@@ -83,6 +83,30 @@ const randomItem = <T,>(items: readonly T[]) =>
 
 const projects: Project[] = [
   {
+    id: "avalanches",
+    title: "Avalanches",
+    category: "Map",
+    description: "3D map of ski runs and past avalanches in Graubünden, Switzerland.",
+    url: "https://avalanches-three.vercel.app",
+    image: "/asier/projects/avalanches.svg",
+  },
+  {
+    id: "pagastu.es",
+    title: "PagasTú.es",
+    category: "Search",
+    description: "See who receives public grants in Spain and how much they get.",
+    url: "https://pagastu.es",
+    image: "/asier/projects/pagastu.svg",
+  },
+  {
+    id: "elpreciojusto",
+    title: "El Precio Justo",
+    category: "Game",
+    description: "Guess how much Carrefour groceries cost in 2003.",
+    url: "https://elpreciojusto.vercel.app",
+    image: "/asier/projects/elpreciojusto.svg",
+  },
+  {
     id: "anti-gum",
     title: "ANTI GUM",
     category: "Ecommerce",
@@ -7130,6 +7154,7 @@ export default function Home() {
             })),
           ...projects.map((project) => ({
             label: project.title,
+            searchAlias: project.id,
             icon: project.image,
             run: () => openNotes({ noteId: project.id }),
           })),

@@ -65,6 +65,7 @@ export const menuBarPanelMotion = {
 
 type Command = {
   label: string;
+  searchAlias?: string;
   run: () => void;
   icon?: string;
   iconPlate?: number;
@@ -161,7 +162,9 @@ function CommandPanel({
   const [query, setQuery] = useState("");
   const filter = query.trim().toLowerCase();
   const results = filter
-    ? search.filter((item) => item.label.toLowerCase().includes(filter))
+    ? search.filter(
+        (item) => item.label.toLowerCase().includes(filter) || item.searchAlias?.includes(filter),
+      )
     : items;
 
   const navigate = (event: React.KeyboardEvent<HTMLDivElement>) => {
