@@ -280,10 +280,19 @@ const apps = [
 type DockApp = (typeof apps)[number];
 type AppId = DockApp["id"];
 const MOBILE_DOCK_APP_IDS = ["citizenx", "notes", "mail", "spotify"] as const;
-const mobileHomeApps = apps.filter(
-  (app) => app.id !== "trash" && app.id !== "weather" &&
-    !MOBILE_DOCK_APP_IDS.some((id) => id === app.id),
-);
+// These three apps share the space beside the photo widget with Projects.
+const besidePhotoWidget = (app: DockApp) =>
+  app.id === "photos" || app.id === "youtube" || app.id === "instagram";
+const mobileHomeApps = [
+  ...apps.filter(besidePhotoWidget),
+  ...apps.filter(
+    (app) =>
+      !besidePhotoWidget(app) &&
+      app.id !== "trash" &&
+      app.id !== "weather" &&
+      !MOBILE_DOCK_APP_IDS.some((id) => id === app.id),
+  ),
+];
 // The two rows of square widgets grow with the viewport width. Reserve
 // room below them for a full row of labeled icons, the page dots and dock.
 const EXTRA_ROW_QUERY = "(min-height: max(610px, 100vw + 248px))";
