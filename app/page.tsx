@@ -81,7 +81,7 @@ type Project = {
 const randomItem = <T,>(items: readonly T[]) =>
   items[Math.floor(Math.random() * items.length)];
 
-const avalancheProjects = [
+const appProjects = [
   {
     id: "avalanches",
     title: "Avalanches",
@@ -98,10 +98,6 @@ const avalancheProjects = [
     url: "https://avrescue.asierbayon.com",
     image: "/asier/projects/avalanche-rescue.svg",
   },
-] as const;
-
-const projects: Project[] = [
-  ...avalancheProjects,
   {
     id: "pagastu.es",
     title: "PagasTú.es",
@@ -110,6 +106,10 @@ const projects: Project[] = [
     url: "https://pagastu.es",
     image: "/asier/projects/pagastu.svg",
   },
+] as const;
+
+const projects: Project[] = [
+  ...appProjects,
   {
     id: "elpreciojusto",
     title: "El Precio Justo",
@@ -262,7 +262,7 @@ const apps = [
   { id: "youtube", name: "YouTube", icon: "/asier/doc-icons/youtube.svg" },
   { id: "chatgpt", name: "ChatGPT", icon: "/asier/doc-icons/chatgpt.svg" },
   { id: "gear", name: "Gear", icon: "/asier/doc-icons/gear.png" },
-  ...avalancheProjects.map(({ id, title, image, url }) => ({
+  ...appProjects.map(({ id, title, image, url }) => ({
     id, name: title, icon: image, href: url,
   })),
   {
@@ -1508,6 +1508,7 @@ const ICON_PLATE: Record<AppId, number> = {
   gear: 1,
   avalanches: 46 / 48,
   "avalanche-rescue": 1,
+  "pagastu.es": 1,
   mail: 840 / 1024,
   x: 104 / 128,
   instagram: 104 / 128,
