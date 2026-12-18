@@ -4036,12 +4036,13 @@ body {
     filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.32));
     transition: transform 0.16s ease;
   }
-  @media (max-height: 620px) {
+  @media (max-height: max(720px, 100vw + 300px)) {
     .mobile-home {
       top: 40px;
     }
     .mobile-home-page {
       row-gap: 12px;
+      padding-bottom: 6px;
     }
   }
   .mobile-home .mobile-folder:active .mobile-folder-icon,
