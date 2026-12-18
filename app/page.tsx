@@ -262,6 +262,9 @@ const apps = [
   { id: "youtube", name: "YouTube", icon: "/asier/doc-icons/youtube.svg" },
   { id: "chatgpt", name: "ChatGPT", icon: "/asier/doc-icons/chatgpt.svg" },
   { id: "gear", name: "Gear", icon: "/asier/doc-icons/gear.png" },
+  ...avalancheProjects.map(({ id, title, image, url }) => ({
+    id, name: title, icon: image, href: url,
+  })),
   {
     id: "x",
     name: "X",
@@ -1489,6 +1492,8 @@ const ICON_PLATE: Record<AppId, number> = {
   youtube: 1,
   chatgpt: 1,
   gear: 1,
+  avalanches: 46 / 48,
+  "avalanche-rescue": 1,
   mail: 840 / 1024,
   x: 104 / 128,
   instagram: 104 / 128,
