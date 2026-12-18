@@ -284,9 +284,14 @@ const mobileHomeApps = apps.filter(
   (app) => app.id !== "trash" && app.id !== "weather" &&
     !MOBILE_DOCK_APP_IDS.some((id) => id === app.id),
 );
-// The photo widget leaves four spaces, one of which holds Projects.
-const firstPageApps = mobileHomeApps.slice(0, 3);
-const secondPageApps = mobileHomeApps.slice(3);
+// The two rows of square widgets grow with the viewport width. Reserve
+// room below them for a full row of labeled icons, the page dots and dock.
+const EXTRA_ROW_QUERY = "(min-height: max(610px, 100vw + 248px))";
+const subscribeToHomeSize = (onChange: () => void) => {
+  const media = window.matchMedia(EXTRA_ROW_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+};
 
 type LinkedAppId = Extract<DockApp, { href: string }>["id"];
 type WindowAppId = Exclude<
@@ -6981,6 +6986,13 @@ export default function Home() {
     }
     addWindow({ kind: "app", app: app.id });
   };
+  const hasExtraRow = useSyncExternalStore(
+    subscribeToHomeSize,
+    () => window.matchMedia(EXTRA_ROW_QUERY).matches,
+    () => false,
+  );
+  // Projects occupies the fourth spot beside the photo widget.
+  const firstPageCount = hasExtraRow ? 7 : 3;
   const renderMobileApp = (app: DockApp) => (
     <AppLauncher key={app.id} app={app} onOpen={openApp}>
       <span>{app.name}</span>
@@ -7314,10 +7326,10 @@ export default function Home() {
               icon="/asier/doc-icons/folder.png"
               onOpen={handleOpenProjectsFolder}
             />
-            {firstPageApps.map(renderMobileApp)}
+            {mobileHomeApps.slice(0, firstPageCount).map(renderMobileApp)}
           </Fragment>,
           <Fragment key="more">
-            {secondPageApps.map(renderMobileApp)}
+            {mobileHomeApps.slice(firstPageCount).map(renderMobileApp)}
             <MobileFolderLauncher
               label="Don't Open"
               launcherKey="folder"
