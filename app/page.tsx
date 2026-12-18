@@ -81,7 +81,7 @@ type Project = {
 const randomItem = <T,>(items: readonly T[]) =>
   items[Math.floor(Math.random() * items.length)];
 
-const avalancheProjects = [
+const appProjects = [
   {
     id: "avalanches",
     title: "Avalanches",
@@ -101,7 +101,7 @@ const avalancheProjects = [
 ] as const;
 
 const projects: Project[] = [
-  ...avalancheProjects,
+  ...appProjects,
   {
     id: "pagastu.es",
     title: "PagasTú.es",
@@ -262,7 +262,7 @@ const apps = [
   { id: "youtube", name: "YouTube", icon: "/asier/doc-icons/youtube.svg" },
   { id: "chatgpt", name: "ChatGPT", icon: "/asier/doc-icons/chatgpt.svg" },
   { id: "gear", name: "Gear", icon: "/asier/doc-icons/gear.png" },
-  ...avalancheProjects.map(({ id, title, image, url }) => ({
+  ...appProjects.map(({ id, title, image, url }) => ({
     id, name: title, icon: image, href: url,
   })),
   {
