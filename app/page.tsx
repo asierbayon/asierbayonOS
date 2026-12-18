@@ -81,15 +81,27 @@ type Project = {
 const randomItem = <T,>(items: readonly T[]) =>
   items[Math.floor(Math.random() * items.length)];
 
-const projects: Project[] = [
+const avalancheProjects = [
   {
     id: "avalanches",
     title: "Avalanches",
     category: "Map",
-    description: "3D map of ski runs and past avalanches in Graubünden, Switzerland.",
-    url: "https://avalanches-three.vercel.app",
+    description: "Explore Swiss ski areas, lifts and past avalanches in 3D.",
+    url: "https://avalanches.asierbayon.com",
     image: "/asier/projects/avalanches.svg",
   },
+  {
+    id: "avalanche-rescue",
+    title: "Avalanche Rescue",
+    category: "Game",
+    description: "Search, probe and dig to rescue your ski partner in the Swiss Alps.",
+    url: "https://avrescue.asierbayon.com",
+    image: "/asier/projects/avalanche-rescue.svg",
+  },
+] as const;
+
+const projects: Project[] = [
+  ...avalancheProjects,
   {
     id: "pagastu.es",
     title: "PagasTú.es",
