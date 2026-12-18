@@ -3796,9 +3796,12 @@ body {
     transform: none;
   }
   .mobile-home {
+    /* Share spare height above and between rows, leaving room above the dock.
+       The square widgets scale with width, as in EXTRA_ROW_QUERY. */
+    --home-spacing: clamp(0px, (100dvh - max(610px, 100vw + 248px)) / 5, 24px);
     position: absolute;
     z-index: 2;
-    top: 64px;
+    top: calc(40px + var(--home-spacing));
     right: 0;
     bottom: 112px;
     left: 0;
@@ -3819,8 +3822,8 @@ body {
     align-content: start;
     justify-items: center;
     grid-auto-rows: max-content;
-    row-gap: 22px;
-    padding: 6px 12px 10px;
+    row-gap: calc(12px + var(--home-spacing));
+    padding: 6px 12px;
     overflow-y: auto;
     scrollbar-width: none;
     scroll-snap-align: start;
@@ -4035,15 +4038,6 @@ body {
     object-fit: contain;
     filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.32));
     transition: transform 0.16s ease;
-  }
-  @media (max-height: max(720px, 100vw + 300px)) {
-    .mobile-home {
-      top: 40px;
-    }
-    .mobile-home-page {
-      row-gap: 12px;
-      padding-bottom: 6px;
-    }
   }
   .mobile-home .mobile-folder:active .mobile-folder-icon,
   .mobile-home .mobile-folder:active .mobile-folder-glyph {
