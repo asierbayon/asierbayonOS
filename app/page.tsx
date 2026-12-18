@@ -280,14 +280,14 @@ const apps = [
 type DockApp = (typeof apps)[number];
 type AppId = DockApp["id"];
 const MOBILE_DOCK_APP_IDS = ["citizenx", "notes", "mail", "spotify"] as const;
-type MobileDockAppId = (typeof MOBILE_DOCK_APP_IDS)[number];
+const mobileHomeApps = apps.filter(
+  (app) => app.id !== "trash" && app.id !== "weather" &&
+    !MOBILE_DOCK_APP_IDS.some((id) => id === app.id),
+);
+// The photo widget leaves four spaces, one of which holds Projects.
+const firstPageApps = mobileHomeApps.slice(0, 3);
+const secondPageApps = mobileHomeApps.slice(3);
 
-const isMobileDockApp = (
-  app: DockApp,
-): app is Extract<DockApp, { id: MobileDockAppId }> => {
-  const ids: readonly AppId[] = MOBILE_DOCK_APP_IDS;
-  return ids.includes(app.id);
-};
 type LinkedAppId = Extract<DockApp, { href: string }>["id"];
 type WindowAppId = Exclude<
   AppId,
@@ -6981,6 +6981,11 @@ export default function Home() {
     }
     addWindow({ kind: "app", app: app.id });
   };
+  const renderMobileApp = (app: DockApp) => (
+    <AppLauncher key={app.id} app={app} onOpen={openApp}>
+      <span>{app.name}</span>
+    </AppLauncher>
+  );
   const launch = (id: Exclude<AppId, LinkedAppId>) => {
     const app = apps.find((item) => item.id === id);
     if (app) openApp(app);
@@ -7309,26 +7314,17 @@ export default function Home() {
               icon="/asier/doc-icons/folder.png"
               onOpen={handleOpenProjectsFolder}
             />
-            {apps
-              .filter(
-                (app) =>
-                  app.id !== "trash" &&
-                  app.id !== "weather" &&
-                  !isMobileDockApp(app),
-              )
-              .map((app) => (
-                <AppLauncher key={app.id} app={app} onOpen={openApp}>
-                  <span>{app.name}</span>
-                </AppLauncher>
-              ))}
+            {firstPageApps.map(renderMobileApp)}
           </Fragment>,
-          <MobileFolderLauncher
-            key="dont-open"
-            label="Don't Open"
-            launcherKey="folder"
-            icon="/asier/doc-icons/folder.png"
-            onOpen={handleOpenSecretFolder}
-          />,
+          <Fragment key="more">
+            {secondPageApps.map(renderMobileApp)}
+            <MobileFolderLauncher
+              label="Don't Open"
+              launcherKey="folder"
+              icon="/asier/doc-icons/folder.png"
+              onOpen={handleOpenSecretFolder}
+            />
+          </Fragment>,
         ]}
       />
 
