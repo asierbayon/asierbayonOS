@@ -3818,8 +3818,11 @@ body {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-content: start;
     justify-items: center;
+    grid-auto-rows: max-content;
     row-gap: 22px;
-    padding: 6px 12px 0;
+    padding: 6px 12px 10px;
+    overflow-y: auto;
+    scrollbar-width: none;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -4032,6 +4035,22 @@ body {
     object-fit: contain;
     filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.32));
     transition: transform 0.16s ease;
+  }
+  @media (max-height: 800px) {
+    .mobile-home {
+      top: 40px;
+    }
+    .mobile-home-page {
+      row-gap: 8px;
+    }
+    .mobile-home .app-icon,
+    .mobile-home .mobile-folder-glyph {
+      width: 46px;
+      height: 46px;
+    }
+    .mobile-home-page > :is(button, a) {
+      gap: 3px;
+    }
   }
   .mobile-home .mobile-folder:active .mobile-folder-icon,
   .mobile-home .mobile-folder:active .mobile-folder-glyph {
