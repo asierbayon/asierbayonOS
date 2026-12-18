@@ -98,10 +98,6 @@ const appProjects = [
     url: "https://avrescue.asierbayon.com",
     image: "/asier/projects/avalanche-rescue.svg",
   },
-] as const;
-
-const projects: Project[] = [
-  ...appProjects,
   {
     id: "pagastu.es",
     title: "PagasTú.es",
@@ -110,6 +106,10 @@ const projects: Project[] = [
     url: "https://pagastu.es",
     image: "/asier/projects/pagastu.svg",
   },
+] as const;
+
+const projects: Project[] = [
+  ...appProjects,
   {
     id: "elpreciojusto",
     title: "El Precio Justo",
@@ -1508,6 +1508,7 @@ const ICON_PLATE: Record<AppId, number> = {
   gear: 1,
   avalanches: 46 / 48,
   "avalanche-rescue": 1,
+  "pagastu.es": 1,
   mail: 840 / 1024,
   x: 104 / 128,
   instagram: 104 / 128,
