@@ -83,6 +83,14 @@ const randomItem = <T,>(items: readonly T[]) =>
 
 const appProjects = [
   {
+    id: "portugalete",
+    title: "Portugalete 1900",
+    category: "Game",
+    description: "Fly as a seagull under the Bizkaia Bridge and over the rooftops of Portugalete in 1900.",
+    url: "https://portugalete.asierbayon.com",
+    image: "/asier/projects/portugalete.svg",
+  },
+  {
     id: "avalanches",
     title: "Avalanches",
     category: "Map",
@@ -1506,6 +1514,7 @@ const ICON_PLATE: Record<AppId, number> = {
   youtube: 1,
   chatgpt: 1,
   gear: 1,
+  portugalete: 1,
   avalanches: 46 / 48,
   "avalanche-rescue": 1,
   "pagastu.es": 1,
