@@ -114,18 +114,18 @@ const appProjects = [
     url: "https://pagastu.es",
     image: "/asier/projects/pagastu.svg",
   },
-] as const;
-
-const projects: Project[] = [
-  ...appProjects,
   {
     id: "elpreciojusto",
     title: "El Precio Justo",
     category: "Game",
     description: "Guess how much Carrefour groceries cost in 2003.",
-    url: "https://elpreciojusto.vercel.app",
+    url: "https://elpreciojusto.asierbayon.com",
     image: "/asier/projects/elpreciojusto.svg",
   },
+] as const;
+
+const projects: Project[] = [
+  ...appProjects,
   {
     id: "anti-gum",
     title: "ANTI GUM",
@@ -1518,6 +1518,7 @@ const ICON_PLATE: Record<AppId, number> = {
   avalanches: 46 / 48,
   "avalanche-rescue": 1,
   "pagastu.es": 1,
+  elpreciojusto: 1,
   mail: 840 / 1024,
   x: 104 / 128,
   instagram: 104 / 128,
