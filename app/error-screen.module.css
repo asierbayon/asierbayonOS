@@ -1,0 +1,127 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  padding: 24px;
+  overflow: auto;
+  background: linear-gradient(#08162633, #08162655), #285373 url("/asier/wallpaper.jpg") center / cover;
+  font: 400 13px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #1d1d1f;
+  text-align: center;
+}
+
+.alert {
+  margin: auto;
+  box-sizing: border-box;
+  width: min(100%, 344px);
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 16px;
+  background: rgb(246 245 243 / 89%);
+  box-shadow: 0 0 0 .5px #0005, 0 22px 56px #0005, 0 2px 8px #0002;
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+.alert img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 16px;
+  border-radius: 10px;
+}
+
+.alert h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.alert p {
+  margin: 5px 0 18px;
+  text-wrap: balance;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.actions > * {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 30px;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  background: #0001;
+  color: inherit;
+}
+
+.actions > :first-child {
+  background: linear-gradient(#1684ff, #0068e3);
+  color: white;
+  font-weight: 500;
+}
+
+.actions > :hover { filter: brightness(.95); }
+.actions > :active { filter: brightness(.85); }
+
+.screen :focus-visible {
+  outline: 3px solid #2796ff;
+  outline-offset: 2px;
+}
+
+.mobile { display: none; }
+
+@media (max-width: 700px) {
+  .screen { padding: 16px; }
+  .mobile { display: block; }
+  .desktop { display: none; }
+
+  .alert {
+    width: min(100%, 304px);
+    padding: 14px 0 0;
+    border: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: rgb(248 248 248 / 84%);
+  }
+
+  .alert img { width: calc(100% - 28px); }
+
+  .alert h1 { font-size: 17px; font-weight: 600; }
+  .alert p { margin: 4px 16px 18px; }
+  .actions { display: flex; flex-direction: row-reverse; gap: 0; }
+
+  .actions > *,
+  .actions > :first-child {
+    flex: 1;
+    padding: 10px;
+    min-height: 46px;
+    font-size: 17px;
+    color: #06c;
+    background: none;
+    border-radius: 0;
+    border-top: .5px solid #0004;
+    outline-offset: -3px;
+  }
+
+  .actions > :first-child { font-weight: 600; }
+  .actions button + a { border-right: .5px solid #0004; }
+  .actions > :active { background: #0001; }
+}
+
+@media (max-height: 350px) {
+  .screen { padding: 8px; }
+  .alert img { max-width: 84dvh; margin-bottom: 10px; }
+}
+
+@media (min-width: 701px) and (max-height: 410px) {
+  .screen { padding: 8px; }
+  .alert img { max-width: calc((100dvh - 192px) * 480 / 266); }
+}
