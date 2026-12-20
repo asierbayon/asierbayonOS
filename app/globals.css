@@ -11,6 +11,16 @@
   inherits: false;
   initial-value: 0px;
 }
+@property --cc-saturation {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --cc-frost {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 @property --mobile-opacity {
   syntax: "<number>";
   inherits: false;
@@ -65,6 +75,9 @@ body {
   border: 0;
 }
 
+.desktop-scene {
+  display: contents;
+}
 .desktop {
   position: fixed;
   inset: 0;
@@ -2244,16 +2257,10 @@ body {
   fill: currentColor;
   stroke: none;
 }
-.cc-icon-fill .cc-glyph-stroke,
 .cc-icon-fill .cc-glyph-round {
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.15;
-  stroke-linecap: butt;
-  stroke-linejoin: miter;
-}
-.cc-icon-fill .cc-glyph-round {
-  stroke-width: 2.25;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -3670,6 +3677,7 @@ body {
   }
   .desktop::before,
   .desktop::after,
+  .mobile-dock .dock-lens::before,
   .app-switcher-backdrop::before {
     background:
       linear-gradient(to bottom, rgba(0, 0, 0, 0.1), transparent 25%, rgba(0, 0, 0, 0.25)),
@@ -3691,7 +3699,7 @@ body {
     clip-path: none;
   }
   .desktop:has(> .window-shell:not(.window-minimized)) :is(.snowfall, .snow-control),
-  .desktop:has(.cc-mobile-overlay) .snow-control {
+  .desktop-scene:has(~ .cc-mobile-overlay) :is(.snow-control, .home-gesture) {
     display: none;
   }
   .snow-control {
@@ -4434,25 +4442,56 @@ body {
     border-radius: 12px;
   }
   .cc-mobile-overlay {
+    display: block;
     position: fixed;
     z-index: 1000;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: calc(env(safe-area-inset-top) + 58px) 24px 24px;
+    --cc-top: calc(env(safe-area-inset-top) + 58px);
     touch-action: none;
-    background: rgba(8, 12, 20, 0.22);
-    -webkit-backdrop-filter: blur(36px) saturate(165%);
-    backdrop-filter: blur(36px) saturate(165%);
     outline: none;
     user-select: none;
   }
+  /* Filter the actual scene so glass works without SVG backdrop-filter support. */
+  .desktop-scene:has(~ .cc-mobile-overlay) {
+    display: block;
+    position: fixed;
+    inset: 0 0 calc(-1 * var(--below-viewport));
+    background: var(--cc-edge, transparent);
+    filter: url("#cc-lenses") saturate(var(--cc-saturation));
+  }
+  .desktop-scene:has(~ .cc-mobile-overlay) .desktop {
+    position: absolute;
+    bottom: var(--below-viewport);
+    clip-path: none;
+    filter: blur(calc(15px * var(--cc-frost)));
+  }
+  .brightness-overlay,
+  .cc-mobile-overlay {
+    bottom: calc(-1 * var(--below-viewport));
+  }
+  .cc-mobile-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(rgb(6 10 20 / 49%), rgb(8 12 22 / 35%) 50%, rgb(6 10 20 / 52%));
+    opacity: clamp(0, var(--cc-progress) * 1.8, 1);
+  }
+  .cc-mobile-viewport {
+    position: relative;
+    width: 100%;
+    height: calc(100% - var(--below-viewport));
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: var(--cc-top);
+  }
   .cc-dismiss-handle {
     position: absolute;
-    bottom: env(safe-area-inset-bottom, 0px);
-    left: calc(50% - 60px);
-    width: 120px;
+    opacity: clamp(0, (var(--cc-progress) - 0.55) / 0.45, 1);
+    bottom: var(--below-viewport);
+    left: calc(50% - 80px);
+    width: 160px;
     height: 44px;
     display: grid;
     place-items: center;
@@ -4463,7 +4502,9 @@ body {
     -webkit-tap-highlight-color: transparent;
   }
   .cc-dismiss-handle span {
-    width: 48px;
+    position: absolute;
+    bottom: 8px;
+    width: 134px;
     height: 5px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.65);
@@ -4479,7 +4520,8 @@ body {
     grid-auto-rows: var(--cc-cell);
     gap: 14px;
     transform-origin: top center;
-    --cc-progress: 0;
+    position: relative;
+    opacity: clamp(0, var(--cc-progress) * 1.85, 1);
   }
   /* Keep the snow tile above the home indicator on short screens. */
   @media (min-width: 440px) and (max-height: 530px) {
@@ -4495,104 +4537,98 @@ body {
       grid-template-columns: repeat(8, var(--cc-cell));
     }
   }
-  /* Tiles cascade in reading order, so a slow pull fills the grid row by row. */
-  .cc-mobile-grid > * {
-    --cc-reveal: clamp(
-      0,
-      calc((var(--cc-progress) - var(--cc-order, 0) * 0.07) / 0.65),
-      1
-    );
-    opacity: var(--cc-reveal);
-    translate: 0 calc((1 - var(--cc-reveal)) * -28px);
-    scale: calc(0.8 + 0.2 * var(--cc-reveal));
+  /* Keep the centers clear and concentrate reflections along the curved edges. */
+  .mobile-dock,
+  .cc-mobile-grid .cc-tile {
+    border: 0;
+    background:
+      linear-gradient(152deg, rgb(249 252 255 / 15%), transparent 36%, rgb(195 213 249 / 5%)),
+      var(--glass-tint, rgb(31 37 50 / 31%));
+    box-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 28%),
+      inset 1px 1.5px 2px -1px rgb(255 255 255 / 48%),
+      inset -1px -2px 3px -1.5px rgb(218 235 255 / 46%),
+      inset 0 0 7px 1px rgb(0 6 23 / 13%),
+      0 2px 4px rgb(0 0 0 / 12%),
+      0 5px 14px rgb(0 0 0 / 12%);
   }
-  .cc-mobile-grid > :nth-child(2) {
-    --cc-order: 0.5;
+  .mobile-dock {
+    --glass-tint: rgb(238 246 255 / 22%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
-  .cc-mobile-grid > :nth-child(3) {
-    --cc-order: 2;
+  .mobile-dock .dock-lens {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.78;
+    filter: url("#dock-lens") saturate(1.22) brightness(1.2);
   }
-  .cc-mobile-grid > :nth-child(4) {
-    --cc-order: 2.25;
-  }
-  .cc-mobile-grid > :nth-child(5) {
-    --cc-order: 2.5;
-  }
-  .cc-mobile-grid > :nth-child(6) {
-    --cc-order: 2.75;
-  }
-  .cc-mobile-grid > :nth-child(7) {
-    --cc-order: 3;
-  }
-  .cc-mobile-grid > :nth-child(8) {
-    --cc-order: 4;
-  }
-  .cc-mobile-grid > :nth-child(9) {
-    --cc-order: 4.25;
-  }
-  .cc-mobile-grid > :nth-child(10) {
-    --cc-order: 4.5;
-  }
-  .cc-mobile-grid > :nth-child(11) {
-    --cc-order: 4.75;
+  .mobile-dock .dock-lens::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    width: 100vw;
+    height: 100dvh;
+    transform: translateX(-50%);
+    filter: blur(3px);
   }
   .cc-mobile-grid .cc-tile {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    border: 0;
-    border-radius: 18px;
-    background: linear-gradient(
-      160deg,
-      rgba(255, 255, 255, 0.14),
-      rgba(255, 255, 255, 0.04) 45%,
-      rgba(255, 255, 255, 0.09)
-    );
-    box-shadow:
-      inset 0 0 14px rgba(255, 255, 255, 0.12),
-      inset 0 0 3px rgba(255, 255, 255, 0.22),
-      inset 0 -10px 18px -12px rgba(255, 255, 255, 0.28),
-      0 12px 30px rgba(0, 0, 0, 0.14),
-      0 1px 3px rgba(0, 0, 0, 0.1);
-    -webkit-backdrop-filter: blur(8px) saturate(210%) brightness(1.14)
-      contrast(1.04);
-    backdrop-filter: blur(8px) saturate(210%) brightness(1.14) contrast(1.04);
+    border-radius: 999px;
   }
+  .mobile-dock::before,
   .cc-mobile-grid .cc-tile::before {
     content: "";
     position: absolute;
-    z-index: 0;
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
     background:
-      radial-gradient(
-        120% 70% at 22% -12%,
-        rgba(255, 255, 255, 0.34),
-        rgba(255, 255, 255, 0.08) 45%,
-        transparent 70%
-      ),
-      radial-gradient(
-        90% 50% at 85% 115%,
-        rgba(255, 255, 255, 0.16),
-        transparent 70%
-      );
+      radial-gradient(57% 23% at 26% -8%, rgb(255 255 255 / 28%), transparent 72%),
+      radial-gradient(54% 25% at 76% 110%, rgb(217 238 255 / 28%), transparent 72%);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Move the reflection across the lens without repainting its gradients. */
+    .cc-mobile-grid .cc-tile::before {
+      inset-inline: -25%;
+      border-radius: 0;
+      translate: calc((1 - var(--cc-progress)) * 18% + var(--cc-stretch) * 0.2%) 0;
+    }
+    .cc-mobile-grid .cc-toggle {
+      transition:
+        transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1),
+        background-color 0.18s ease,
+        color 0.18s ease;
+    }
+    .cc-mobile-grid .cc-toggle:active {
+      transform: scale(0.93);
+      transition-duration: 90ms;
+    }
+  }
+  .mobile-dock::after,
   .cc-mobile-grid .cc-tile::after {
     content: "";
     position: absolute;
     z-index: 2;
     inset: 0;
-    padding: 1.25px;
+    padding: 1px;
     border-radius: inherit;
     pointer-events: none;
     background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.95),
-      rgba(255, 255, 255, 0.28) 22%,
-      rgba(255, 255, 255, 0.06) 48%,
-      rgba(255, 255, 255, 0.24) 76%,
-      rgba(255, 255, 255, 0.75)
+      143deg,
+      rgb(255 255 255 / 98%) 6%,
+      rgb(255 255 255 / 10%) 25%,
+      transparent 47%,
+      rgb(255 255 255 / 12%) 66%,
+      rgb(223 242 255 / 62%) 93%,
+      white
     );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
@@ -4611,21 +4647,13 @@ body {
   }
   .cc-mobile-grid .cc-connect-grid,
   .cc-mobile-grid .cc-block {
-    border-radius: 26px;
+    border-radius: calc(var(--cc-cell) * 0.46);
   }
   .cc-mobile-grid .cc-tile[aria-pressed="true"] {
     background: var(--cc-on);
     box-shadow:
       inset 0 0 12px rgba(255, 255, 255, 0.22),
       0 12px 30px rgba(0, 0, 0, 0.14);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .cc-mobile-grid .cc-tile[aria-pressed="true"]::before {
-    display: none;
-  }
-  .cc-mobile-grid .cc-tile[aria-pressed="true"]::after {
-    opacity: 0.55;
   }
   .cc-connect-grid {
     grid-column: span 2;
@@ -4656,9 +4684,14 @@ body {
     height: 50%;
   }
   .cc-round-toggle[aria-pressed="true"] {
-    background: var(--cc-on);
+    background:
+      radial-gradient(85% 70% at 26% 0%, rgb(255 255 255 / 24%), transparent),
+      var(--cc-on);
     color: var(--cc-on-ink);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 55%),
+      inset 0 -1px 2px rgb(255 255 255 / 24%),
+      0 2px 6px rgb(0 0 0 / 12%);
   }
   .cc-mobile-grid .cc-block {
     grid-column: span 2;
@@ -4666,7 +4699,8 @@ body {
     flex-direction: column;
     align-items: flex-start;
     justify-content: space-between;
-    padding: 16px;
+    padding: 14px;
+    gap: 0;
   }
   .cc-block img,
   .cc-block .cc-art-placeholder {
@@ -4678,7 +4712,8 @@ body {
     font-size: 14px;
   }
   .cc-block .cc-text small {
-    font-size: 13px;
+    color: rgb(255 255 255 / 82%);
+    font-size: 12px;
   }
   .cc-block .cc-text {
     flex: none;
@@ -4687,7 +4722,7 @@ body {
   .cc-block .cc-music-controls {
     width: 100%;
     justify-content: space-between;
-    transform: translateY(-8px);
+    margin-bottom: -5px;
   }
   .cc-block .cc-music-controls button {
     width: 36px;
@@ -4701,9 +4736,6 @@ body {
     width: 25px;
     height: 25px;
   }
-  .cc-mobile-grid .cc-icon-tile {
-    border-radius: 50%;
-  }
   .cc-icon-tile {
     display: grid;
     place-items: center;
@@ -4713,8 +4745,8 @@ body {
       color 0.18s ease;
   }
   .cc-icon-tile .cc-toggle-icon {
-    width: 42%;
-    height: 42%;
+    width: 43%;
+    height: 43%;
   }
   .cc-mobile-grid .cc-icon-tile[aria-pressed="true"] {
     background: var(--cc-on);
@@ -4723,7 +4755,7 @@ body {
   .cc-mobile-grid .cc-slider.vertical {
     grid-row: span 2;
     border-radius: 999px;
-    background: transparent;
+    --glass-tint: rgb(12 18 30 / 42%);
   }
   .cc-mobile-grid .cc-slider.vertical .cc-slider-fill {
     border-radius: 0;
@@ -4776,7 +4808,6 @@ body {
     font-size: 15px;
   }
   .cc-wide-tile[data-control="snow"] {
-    --cc-order: 5;
     gap: clamp(4px, var(--cc-cell) - 60px, 12px);
     padding: 0 clamp(5px, var(--cc-cell) - 58px, 14px);
   }
@@ -4806,9 +4837,6 @@ body {
     }
     .cc-block .cc-text {
       line-height: 1.25;
-    }
-    .cc-block .cc-music-controls {
-      transform: none;
     }
   }
 }
@@ -5538,11 +5566,11 @@ body {
       color 0.25s ease,
       text-shadow 0.25s ease;
   }
-  .mobile-status-bar[data-tone="dark"] {
+  .mobile-status-bar[data-tone="dark"]:not(.cc-mobile-overlay + .mobile-status-bar) {
     color: #000;
     text-shadow: none;
   }
-  .mobile-status-bar[data-tone="dark"] .mobile-indicators {
+  .mobile-status-bar[data-tone="dark"]:not(.cc-mobile-overlay + .mobile-status-bar) .mobile-indicators {
     filter: none;
   }
 

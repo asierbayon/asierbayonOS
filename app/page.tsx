@@ -26,6 +26,7 @@ import {
   type MotionStyle,
   type MotionValue,
 } from "motion/react";
+import { ControlGlass, DockGlass, STRETCH_LIMIT } from "./control-glass";
 import CitizenXOverview from "./citizenx";
 import InstagramProfile from "./instagram";
 import PhotosApp from "./photos";
@@ -3189,57 +3190,34 @@ const sunRays = [0, 45, 90, 135, 180, 225, 270, 315];
 const filledControlIcons = {
   wifi: <WifiFan />,
   airplane: (
-    <g transform="translate(1.05 1.2) rotate(-42 12 12)">
-      <path d="M21.1 11.15v-1.55L13.4 5.3V2.7a1.35 1.35 0 0 0-2.7 0v2.6L3 9.6v1.55l7.7-2.35v4.85l-2.05 1.45v1.35l3.4-.95 3.4.95v-1.35l-2.05-1.45V8.8l7.7 2.35z" />
-    </g>
+    <path d="M2 9.6 4.8 11l4.7-.5L6 2.7c-.2-.5.1-.8.6-.8h1.6c.5 0 .7.2 1 .6l5.4 7.6 5.1-.2c1.6 0 3.3.9 3.3 2.1s-1.7 2.1-3.3 2.1l-5.1-.2-5.4 7.6c-.3.4-.5.6-1 .6H6.6c-.5 0-.8-.3-.6-.8l3.5-7.8-4.7-.5L2 14.4h-.9L2 12l-.9-2.4Z" />
   ),
   airdrop: (
-    <>
-      <circle cx="12" cy="12" r="2.05" />
-      <circle className="cc-glyph-stroke" cx="12" cy="12" r="5.55" />
-      <circle className="cc-glyph-stroke" cx="12" cy="12" r="9.15" />
-    </>
+    <g stroke="currentColor" fill="none" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M4.8 18.5a10 10 0 1 1 14.4 0M7.2 16.3a6.75 6.75 0 1 1 9.6 0M9.5 14a3.6 3.6 0 1 1 5 0" />
+      <path d="m12 13.2 5.2 7.3H6.8Z" fill="currentColor" strokeLinejoin="round" />
+    </g>
   ),
   bluetooth: (
-    <path
-      className="cc-glyph-stroke"
-      d="M6.7 7.05 17.05 16.75 12 21.4V2.6l5.05 4.65L6.7 16.95"
-    />
+    <path d="M6 6.6 17.5 17 12 22V2l5.5 5L6 17.4" stroke="currentColor" strokeWidth="2" fill="none" strokeLinejoin="round" />
   ),
   rotationLock: (
     <>
-      <path
-        className="cc-glyph-fine"
-        d="M17.45 18.06A8.15 8.15 0 1 1 17.45 5.94"
-      />
-      <path d="M19.52 7.82 15.1 6.9 18.18 3.5z" />
-      <rect x="9.15" y="12.05" width="5.7" height="4.65" rx="1.05" />
-      <path
-        className="cc-glyph-fine"
-        d="M10.4 12.05V10.45a1.6 1.6 0 0 1 3.2 0v1.6"
-      />
+      <path d="M20.7 10.7a9 9 0 1 1-4.1-6.4" className="cc-glyph-fine" />
+      <path d="M18.2 2.4v4.9l-4.8-.9z" stroke="currentColor" strokeLinejoin="round" />
+      <rect x="8.1" y="11.2" width="7.8" height="6.4" rx="1.4" />
+      <path d="M9.7 11v-1a2.3 2.3 0 0 1 4.6 0v1" className="cc-glyph-fine" />
     </>
   ),
   mirroring: (
-    <>
-      <rect
-        className="cc-glyph-stroke"
-        x="3.4"
-        y="2.55"
-        width="17.2"
-        height="11"
-        rx="2.05"
-      />
-      <path d="M9.15 20.85 12 16.7l2.85 4.15z" />
-    </>
+    <g stroke="currentColor" strokeWidth="1.9" fill="none">
+      <path d="M4.2 15H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10.4a2 2 0 0 1 2 2v.7" />
+      <rect x="7" y="9.3" width="15" height="10.7" rx="2.2" />
+    </g>
   ),
-  moon: <path d="M15.35 3.05a7.55 7.55 0 1 0 5.15 11.55A6.55 6.55 0 0 1 15.35 3.05z" />,
+  moon: <path d="M20.8 15.6A9.4 9.4 0 1 1 8.5 3.2c.6-.2.9.2.7.7a9.1 9.1 0 0 0 10.9 11c.6-.2.9.2.7.7Z" />,
   flashlight: (
-    <>
-      <rect x="6.15" y="1.7" width="11.7" height="6.15" rx="1.7" />
-      <rect x="8.35" y="8.55" width="7.3" height="12.1" rx="1.7" />
-      <rect x="10.15" y="10.7" width="3.7" height="1.15" rx="0.45" fill="#1c1c1e" fillOpacity="0.28" />
-    </>
+    <path fillRule="evenodd" d="M6.8 2A1.2 1.2 0 0 1 8 1h8a1.2 1.2 0 0 1 1.2 1v2H6.8Zm0 3.3h10.4c0 2.8-2.2 3-2.2 5.7v9.8c0 1.4-.8 2.2-2.2 2.2h-1.6C9.8 23 9 22.2 9 20.8V11c0-2.7-2.2-2.9-2.2-5.7ZM10.7 12v2.4a1.3 1.3 0 0 0 2.6 0V12a1.3 1.3 0 0 0-2.6 0Z" />
   ),
   sun: (
     <>
@@ -3272,31 +3250,19 @@ const filledControlIcons = {
   ),
   timer: (
     <>
-      <circle className="cc-glyph-stroke" cx="12" cy="13.15" r="7.15" />
-      <path className="cc-glyph-round" d="M12 13.15V8.85" />
-      <path className="cc-glyph-round" d="m12 13.15 2.7 1.7" />
-      <rect x="10.15" y="1.45" width="3.7" height="2.05" rx="0.55" />
-      <rect
-        x="16.35"
-        y="3.15"
-        width="2.7"
-        height="1.45"
-        rx="0.45"
-        transform="rotate(28 17.7 3.9)"
-      />
+      <path d="M12 3a9.2 9.2 0 1 1-6.6 2.8M12 2v3.4" className="cc-glyph-round" />
+      <path d="M12 12.2 7.4 7.4" className="cc-glyph-round" />
+      <circle cx="12" cy="12.2" r="1.85" />
     </>
   ),
   calculator: (
-    <path
-      fillRule="evenodd"
-      d="M6.1 2.35h11.8A2.55 2.55 0 0 1 20.45 4.9v14.2a2.55 2.55 0 0 1-2.55 2.55H6.1a2.55 2.55 0 0 1-2.55-2.55V4.9A2.55 2.55 0 0 1 6.1 2.35zM7.15 5.35h9.7v2.85h-9.7zm.2 5.35h2.15v2.15H7.35zm3.55 0h2.2v2.15h-2.2zm3.55 0h2.2v2.15h-2.2zM7.35 14.2h2.15v2.15H7.35zm3.55 0h2.2v2.15h-2.2zm3.55 0h2.2v2.15h-2.2z"
-    />
+    <path fillRule="evenodd" d="M7 1.5h10a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-15a3 3 0 0 1 3-3ZM7 4a.6.6 0 0 0-.6.6v2.7a.6.6 0 0 0 .6.6h10a.6.6 0 0 0 .6-.6V4.6A.6.6 0 0 0 17 4Z M6.6 10h2.6v2.4H6.6Zm4.1 0h2.6v2.4h-2.6Zm4.1 0h2.6v2.4h-2.6ZM6.6 14h2.6v2.3H6.6Zm4.1 0h2.6v2.3h-2.6Zm4.1 0h2.6v6h-2.6ZM6.6 17.7h6.7V20H6.6Z" />
   ),
   camera: (
-    <path
-      fillRule="evenodd"
-      d="M9.05 4.15h5.9l1.25 2.05h2.15A2.4 2.4 0 0 1 20.75 8.6v8.15a2.4 2.4 0 0 1-2.4 2.4H5.65a2.4 2.4 0 0 1-2.4-2.4V8.6a2.4 2.4 0 0 1 2.4-2.4h2.15zM12 16.55a3.35 3.35 0 1 0 0-6.7 3.35 3.35 0 0 0 0 6.7z"
-    />
+    <>
+      <path fillRule="evenodd" d="M9.9 3h4.2c1.3 0 1.7.5 2.3 1.6l.9 1.4h2.8A2.9 2.9 0 0 1 23 8.9v8.8a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V8.9A2.9 2.9 0 0 1 3.9 6h2.8l.9-1.4C8.2 3.5 8.6 3 9.9 3ZM12 18a5.1 5.1 0 1 0 0-10.2A5.1 5.1 0 0 0 12 18Zm7.35-7.9a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z" />
+      <circle cx="12" cy="12.9" r="3.55" />
+    </>
   ),
   music: (
     <>
@@ -3832,14 +3798,13 @@ const DesktopControlCenter = ({
   );
 };
 
-const PULL_DISTANCE = 220;
+const REVEAL_DISTANCE = 20;
+const DISMISS_DISTANCE = 160;
 const TAP_SLOP = 8;
-const OPEN_THRESHOLD = 0.3;
 const CLOSE_THRESHOLD = 0.7;
 const FLICK_SPEED = 1.15;
 const MAX_FLING = 3.2;
 const VELOCITY_WINDOW = 90;
-const OVERPULL_LIMIT = 0.14;
 // Touches starting this far down still pull, beyond the strip that captures taps.
 const EDGE_ZONE = 76;
 const MOBILE_QUERY = "(max-width: 700px)";
@@ -3848,17 +3813,15 @@ const HANDLE_SLANT = 2;
 const EDGE_SLANT = 1;
 const OPEN_SPRING = {
   type: "spring" as const,
-  stiffness: 320,
-  damping: 23,
-  mass: 0.85,
+  stiffness: 440,
+  damping: 25,
   restDelta: 0.001,
   restSpeed: 0.06,
 };
 const CLOSE_SPRING = {
   type: "spring" as const,
-  stiffness: 380,
-  damping: 38,
-  mass: 0.8,
+  stiffness: 360,
+  damping: 36,
   restDelta: 0.001,
   restSpeed: 0.06,
 };
@@ -3872,6 +3835,7 @@ type PullGesture = {
   startX: number;
   startY: number;
   startProgress: number;
+  revealed: boolean;
   slant: number;
   wasOpen: boolean;
   rejected: boolean;
@@ -3879,16 +3843,8 @@ type PullGesture = {
   samples: PullSample[];
 };
 
-const resistPull = (rawProgress: number) => {
-  if (rawProgress <= 0) {
-    return 0;
-  }
-  if (rawProgress <= 1) {
-    return rawProgress;
-  }
-  const excess = rawProgress - 1;
-  return 1 + (OVERPULL_LIMIT * excess) / (excess + 0.6);
-};
+const stretchForPull = (distance: number) =>
+  (STRETCH_LIMIT * distance) / (distance + 145);
 
 const readPointerPoint = (event: React.PointerEvent): PullPoint => ({
   x: event.clientX,
@@ -3906,34 +3862,24 @@ const findTouch = (touches: TouchList, id: number) =>
   Array.from(touches).find((touch) => touch.identifier === id);
 
 const MobileControlCenter = ({
+  desktopRef,
   controls,
   snowMic,
   onGoHome,
 }: {
+  desktopRef: RefObject<HTMLElement | null>;
   controls: ControlCenterState;
   snowMic: SnowMicrophone | null;
   onGoHome?: () => void;
 }) => {
+  const reduceMotion = useReducedMotion();
   const progress = useMotionValue(0);
-  const panelY = useTransform(
-    progress,
-    [0, 1, 1 + OVERPULL_LIMIT],
-    [-96, 0, 22],
-    { clamp: false },
-  );
-  const panelScale = useTransform(
-    progress,
-    [0, 1, 1 + OVERPULL_LIMIT],
-    [0.88, 1, 1.025],
-    { clamp: false },
-  );
-  const overlayOpacity = useTransform(progress, [0, 0.55], [0, 1]);
-  const gridStyle = {
-    y: panelY,
-    scale: panelScale,
+  const stretch = useMotionValue(0);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const overlayStyle = {
+    "--cc-stretch": stretch,
     "--cc-progress": progress,
   } as MotionStyle;
-  const reduceMotion = useReducedMotion();
   const [isVisible, setIsVisible] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
   const pullHandleRef = useRef<HTMLButtonElement>(null);
@@ -3948,9 +3894,15 @@ const MobileControlCenter = ({
     overlayRef.current?.focus();
   }, [isVisible]);
 
-  const settle = (shouldOpen: boolean, velocity = 0) => {
+  const settle = (shouldOpen: boolean, { velocity = 0, restoreFocus = false } = {}) => {
     const generation = ++settleGeneration.current;
     setIsVisible(true);
+    animate(stretch, 0, reduceMotion
+      ? { duration: 0 }
+      : { type: "spring", stiffness: 375, damping: 19, velocity: 0 },
+    );
+    // A short drag already launched the reveal. Let it finish uninterrupted.
+    if (shouldOpen && progress.isAnimating()) return;
     const transition = reduceMotion
       ? { duration: 0 }
       : { ...(shouldOpen ? OPEN_SPRING : CLOSE_SPRING), velocity };
@@ -3964,7 +3916,7 @@ const MobileControlCenter = ({
           return;
         }
         setIsVisible(false);
-        pullHandleRef.current?.focus({ preventScroll: true });
+        if (restoreFocus) pullHandleRef.current?.focus({ preventScroll: true });
       },
     });
   };
@@ -3978,13 +3930,15 @@ const MobileControlCenter = ({
   ) => {
     settleGeneration.current += 1;
     progress.stop();
+    stretch.stop();
     suppressClickRef.current = false;
     gestureRef.current = {
       id,
       source,
       startX: point.x,
       startY: point.y,
-      startProgress: Math.max(0, Math.min(1, progress.get())),
+      startProgress: clamp01(progress.get()),
+      revealed: wasOpen,
       slant,
       wasOpen,
       rejected: false,
@@ -3994,10 +3948,18 @@ const MobileControlCenter = ({
   };
 
   const noteSample = (gesture: PullGesture, point: PullPoint) => {
-    gesture.samples.push({ y: point.y, time: point.time });
+    const { samples } = gesture;
+    samples.push({ y: point.y, time: point.time });
     const cutoff = point.time - VELOCITY_WINDOW;
-    while (gesture.samples.length > 1 && gesture.samples[0].time < cutoff) {
-      gesture.samples.shift();
+    // Keep the segment crossing the cutoff. With sparse touch events it can
+    // contain the entire flick, followed by a stationary pointerup.
+    while (samples.length > 1 && samples[1].time <= cutoff) {
+      samples.shift();
+    }
+    const [first, next] = samples;
+    if (next && first.time < cutoff) {
+      first.y = lerp(first.y, next.y, (cutoff - first.time) / (next.time - first.time));
+      first.time = cutoff;
     }
   };
 
@@ -4006,7 +3968,7 @@ const MobileControlCenter = ({
     const last = gesture.samples[gesture.samples.length - 1];
     const elapsed = last.time - first.time;
     if (elapsed < 12) return 0;
-    const velocity = (((last.y - first.y) / elapsed) * 1000) / PULL_DISTANCE;
+    const velocity = (((last.y - first.y) / elapsed) * 1000) / DISMISS_DISTANCE;
     return Math.max(-MAX_FLING, Math.min(MAX_FLING, velocity));
   };
 
@@ -4038,8 +4000,19 @@ const MobileControlCenter = ({
       }
       gesture.moved = true;
     }
-    setIsVisible(true);
-    progress.set(resistPull(gesture.startProgress + deltaY / PULL_DISTANCE));
+
+    if (gesture.wasOpen) {
+      progress.set(clamp01(gesture.startProgress + Math.min(0, deltaY) / DISMISS_DISTANCE));
+    } else if (!gesture.revealed && deltaY >= REVEAL_DISTANCE) {
+      gesture.revealed = true;
+      setIsVisible(true);
+      animate(progress, 1, reduceMotion ? { duration: 0 } : OPEN_SPRING);
+    }
+
+    if (gesture.revealed && !reduceMotion) {
+      const extra = deltaY - (gesture.wasOpen ? 0 : REVEAL_DISTANCE);
+      stretch.set(stretchForPull(Math.max(0, extra)));
+    }
   };
 
   const finishPull = (
@@ -4066,18 +4039,18 @@ const MobileControlCenter = ({
       settle(!gesture.wasOpen || Boolean(tappedTile));
       return;
     }
+    if (!gesture.revealed) return;
     const velocity = readVelocity(gesture);
-    const threshold = gesture.wasOpen ? CLOSE_THRESHOLD : OPEN_THRESHOLD;
-    const isFlickDown = velocity >= FLICK_SPEED;
-    const isFlickUp = velocity <= -FLICK_SPEED;
-    const shouldOpen = isFlickDown || (!isFlickUp && progress.get() > threshold);
-    settle(shouldOpen, velocity);
+    const keepOpen = gesture.wasOpen
+      ? velocity >= FLICK_SPEED || (velocity > -FLICK_SPEED && progress.get() > CLOSE_THRESHOLD)
+      : point.y - gesture.startY > TAP_SLOP;
+    settle(keepOpen, { velocity: gesture.wasOpen ? velocity : 0 });
   };
 
   const abortPull = (gesture: PullGesture) => {
     gestureRef.current = null;
     suppressClickRef.current = true;
-    if (!gesture.wasOpen && !gesture.moved) {
+    if (!gesture.revealed) {
       return;
     }
     settle(gesture.wasOpen);
@@ -4242,7 +4215,7 @@ const MobileControlCenter = ({
     if (event.key !== "Escape") {
       return;
     }
-    settle(false);
+    settle(false, { restoreFocus: true });
   };
 
   return (
@@ -4265,11 +4238,11 @@ const MobileControlCenter = ({
         <motion.div
           ref={overlayRef}
           className="cc-mobile-overlay"
+          style={overlayStyle}
           role="dialog"
           aria-modal="true"
           aria-label="Control Center"
           tabIndex={-1}
-          style={{ opacity: overlayOpacity }}
           onPointerDown={(event) => handlePullPointerDown(event, true)}
           onPointerMove={handlePullPointerMove}
           onPointerUp={handlePullPointerUp}
@@ -4278,124 +4251,130 @@ const MobileControlCenter = ({
           onClickCapture={handleOverlayClickCapture}
           onKeyDown={handleOverlayKeyDown}
         >
-          <motion.div
-            className="cc-mobile-grid"
-            style={gridStyle}
-          >
-            <section className="cc-tile cc-connect-grid" aria-label="Connectivity">
-              {mobileConnectivity.map((item) => (
-                <ControlToggle
-                  key={item.id}
-                  id={item.id}
-                  label={item.label}
-                  icon={item.icon}
-                  controls={controls}
-                  className="cc-round-toggle"
-                  filled
-                />
-              ))}
-            </section>
-            <NowPlaying
-              track={controls.nowPlaying}
-              music={controls.music}
-              className="cc-block"
-              filled
-            />
-            <ControlToggle
-              id="rotationLock"
-              label="Orientation Lock"
-              icon="rotationLock"
-              controls={controls}
-              className="cc-tile cc-icon-tile"
-              filled
-            />
-            <ControlToggle
-              id="mirroring"
-              label="Screen Mirroring"
-              icon="mirroring"
-              controls={controls}
-              className="cc-tile cc-icon-tile"
-              filled
-            />
-            <ControlSlider
-              label="Brightness"
-              icon="sun"
-              orientation="vertical"
-              className="cc-tile"
-              filled
-              value={controls.brightness}
-              onChange={controls.onBrightnessChange}
-            />
-            <ControlSlider
-              label="Volume"
-              icon={getVolumeIcon(controls.volume)}
-              orientation="vertical"
-              className="cc-tile"
-              filled
-              value={controls.volume}
-              onChange={controls.onVolumeChange}
-            />
-            <ControlToggle
-              id="focus"
-              label="Focus"
-              icon="moon"
-              controls={controls}
-              className="cc-tile cc-row cc-wide-tile"
-              filled
-            >
-              <ToggleText
-                title="Focus"
-                status={controls.toggles.focus ? "On" : undefined}
+          <div className="cc-mobile-viewport">
+            <div ref={gridRef} className="cc-mobile-grid">
+              <section className="cc-tile cc-connect-grid" aria-label="Connectivity">
+                {mobileConnectivity.map((item) => (
+                  <ControlToggle
+                    key={item.id}
+                    id={item.id}
+                    label={item.label}
+                    icon={item.icon}
+                    controls={controls}
+                    className="cc-round-toggle"
+                    filled
+                  />
+                ))}
+              </section>
+              <NowPlaying
+                track={controls.nowPlaying}
+                music={controls.music}
+                className="cc-block"
+                filled
               />
-            </ControlToggle>
-            <ControlToggle
-              id="flashlight"
-              label="Flashlight"
-              icon="flashlight"
-              controls={controls}
-              className="cc-tile cc-icon-tile"
-              filled
-            />
-            {mobileShortcuts.map((shortcut) => (
-              <span
-                key={shortcut.icon}
+              <ControlToggle
+                id="rotationLock"
+                label="Orientation Lock"
+                icon="rotationLock"
+                controls={controls}
                 className="cc-tile cc-icon-tile"
-                role="img"
-                aria-label={shortcut.label}
+                filled
+              />
+              <ControlToggle
+                id="mirroring"
+                label="Screen Mirroring"
+                icon="mirroring"
+                controls={controls}
+                className="cc-tile cc-icon-tile"
+                filled
+              />
+              <ControlSlider
+                label="Brightness"
+                icon="sun"
+                orientation="vertical"
+                className="cc-tile"
+                filled
+                value={controls.brightness}
+                onChange={controls.onBrightnessChange}
+              />
+              <ControlSlider
+                label="Volume"
+                icon={getVolumeIcon(controls.volume)}
+                orientation="vertical"
+                className="cc-tile"
+                filled
+                value={controls.volume}
+                onChange={controls.onVolumeChange}
+              />
+              <ControlToggle
+                id="focus"
+                label="Focus"
+                icon="moon"
+                controls={controls}
+                className="cc-tile cc-row cc-wide-tile"
+                filled
               >
-                <span className="cc-toggle-icon">
-                  <ControlIcon name={shortcut.icon} filled />
-                </span>
-              </span>
-            ))}
-            {snowMic && !reduceMotion && (
-              <button
-                type="button"
-                className="cc-toggle cc-tile cc-row cc-wide-tile"
-                data-control="snow"
-                aria-label="Blow snow"
-                aria-pressed={snowMic.state === "on"}
-                onClick={() => {
-                  if (snowMic.state === "off") onGoHome?.();
-                  snowMic.toggle();
-                  settle(false);
-                }}
-              >
-                <span className="cc-toggle-icon">
-                  <WindIcon size={21} />
-                </span>
                 <ToggleText
-                  title="Blow snow"
-                  status={snowMic.state === "on" ? "Stop mic" : snowMic.state === "pending" ? "Cancel" : "Microphone"}
+                  title="Focus"
+                  status={controls.toggles.focus ? "On" : undefined}
                 />
-              </button>
-            )}
-          </motion.div>
+              </ControlToggle>
+              <ControlToggle
+                id="flashlight"
+                label="Flashlight"
+                icon="flashlight"
+                controls={controls}
+                className="cc-tile cc-icon-tile"
+                filled
+              />
+              {mobileShortcuts.map((shortcut) => (
+                <span
+                  key={shortcut.icon}
+                  className="cc-tile cc-icon-tile"
+                  role="img"
+                  aria-label={shortcut.label}
+                >
+                  <span className="cc-toggle-icon">
+                    <ControlIcon name={shortcut.icon} filled />
+                  </span>
+                </span>
+              ))}
+              {snowMic && !reduceMotion && (
+                <button
+                  type="button"
+                  className="cc-toggle cc-tile cc-row cc-wide-tile"
+                  data-control="snow"
+                  aria-label="Blow snow"
+                  aria-pressed={snowMic.state === "on"}
+                  onClick={(event) => {
+                    if (snowMic.state === "off") onGoHome?.();
+                    snowMic.toggle();
+                    settle(false, { restoreFocus: event.detail === 0 });
+                  }}
+                >
+                  <span className="cc-toggle-icon">
+                    <WindIcon size={21} />
+                  </span>
+                  <ToggleText
+                    title="Blow snow"
+                    status={snowMic.state === "on" ? "Stop mic" : snowMic.state === "pending" ? "Cancel" : "Microphone"}
+                  />
+                </button>
+              )}
+            </div>
+          </div>
+          <ControlGlass
+            gridRef={gridRef}
+            desktopRef={desktopRef}
+            progress={progress}
+            stretch={stretch}
+            reduced={!!reduceMotion}
+          />
           <button
             type="button"
             className="cc-dismiss-handle"
             aria-label="Close Control Center"
-            onClick={() => settle(false)}
+            onClick={(event) => settle(false, { restoreFocus: event.detail === 0 })}
           >
             <span />
           </button>
@@ -6737,6 +6716,7 @@ const useTypingViewport = () => {
 };
 
 export default function Home() {
+  const desktopRef = useRef<HTMLElement>(null);
   usePreventBrowserZoom();
   useTypingViewport();
   const [openWindows, setOpenWindows] = useState<OpenWindow[]>([]);
@@ -6797,6 +6777,16 @@ export default function Home() {
   const foregroundLauncher = foregroundWindow ? windowAppId(foregroundWindow) : null;
   const isSwitcherOpen = switcher !== null;
   const statusTone = isSwitcherOpen ? "light" : readStatusTone(foregroundWindow);
+
+  // WebKit can clip the app's extended shadow when the scene is filtered.
+  // Continue its measured bottom color behind the blur under browser toolbars.
+  useLayoutEffect(() => {
+    const scene = desktopRef.current?.parentElement;
+    if (!scene) return;
+    const app = foregroundId !== null && !isSwitcherOpen ? findWindowElement(foregroundId) : null;
+    const color = app?.style.getPropertyValue("--mobile-bottom-surface");
+    scene.style.setProperty("--cc-edge", color || null);
+  }, [foregroundId, isSwitcherOpen]);
 
   const addWindow = (content: WindowState) => {
     const id = nextWindowId.current++;
@@ -7098,7 +7088,9 @@ export default function Home() {
 
   return (
     <StartupScreen ready={iconPositionsReady && weatherStatus !== "loading"}>
+    <div className="desktop-scene">
     <main
+      ref={desktopRef}
       className={desktopClassName}
       aria-label="Asier — interactive desktop portfolio"
       onPointerDownCapture={handlePointerDownCapture}
@@ -7250,25 +7242,6 @@ export default function Home() {
           },
         ]}
       />
-      <MobileControlCenter
-        controls={controls}
-        snowMic={isLowPowerMode ? null : snowMic}
-        onGoHome={foregroundWindow || isSwitcherOpen ? handleSwitcherDismiss : undefined}
-      />
-      <div
-        className="mobile-status-bar"
-        data-tone={statusTone}
-        aria-label="Mobile status bar"
-      >
-        <div className="mobile-clock">
-          <Clock compact />
-        </div>
-        <MobileStatusIndicators
-          airplane={toggles.airplane}
-          wifi={toggles.wifi}
-        />
-      </div>
-
       <div
         ref={desktopFilesRef}
         style={iconsHidden ? { visibility: "hidden" } : undefined}
@@ -7361,6 +7334,7 @@ export default function Home() {
       />
 
       <div className="dock mobile-dock" aria-label="Applications">
+        <DockGlass />
         {MOBILE_DOCK_APP_IDS.map((id) => {
           const app = apps.find((item) => item.id === id);
           if (!app) return null;
@@ -7507,13 +7481,34 @@ export default function Home() {
         />
       )}
       {!isLowPowerMode && <Snowfall falling={snowEnabled} mic={snowMic} />}
+    </main>
+    </div>
       {spotify.audioFrame}
+      <MobileControlCenter
+        desktopRef={desktopRef}
+        controls={controls}
+        snowMic={isLowPowerMode ? null : snowMic}
+        onGoHome={foregroundWindow || isSwitcherOpen ? handleSwitcherDismiss : undefined}
+      />
+      <div
+        className="mobile-status-bar"
+        data-tone={statusTone}
+        aria-label="Mobile status bar"
+      >
+        <div className="mobile-clock">
+          <Clock compact />
+        </div>
+        <MobileStatusIndicators
+          airplane={toggles.airplane}
+          wifi={toggles.wifi}
+        />
+      </div>
+
       <div
         className="brightness-overlay"
         aria-hidden="true"
         style={{ opacity: ((100 - brightness) / 100) * MAX_SCREEN_DIM }}
       />
-    </main>
     </StartupScreen>
   );
 }
